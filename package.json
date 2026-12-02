@@ -40,7 +40,8 @@
       "dist/credentials/FluentboardsApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/Fluentboards/Fluentboards.node.js"
+      "dist/nodes/Fluentboards/Fluentboards.node.js",
+      "dist/nodes/FluentboardsTrigger/FluentboardsTrigger.node.js"
     ]
   },
   "devDependencies": {
