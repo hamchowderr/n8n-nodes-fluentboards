@@ -1,6 +1,7 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { listSearch, loadOptions } from './listSearch';
 import { boardFields, boardOperations } from './resources/board';
+import { stageFields, stageOperations } from './resources/stage';
 
 export class Fluentboards implements INodeType {
 	description: INodeTypeDescription = {
@@ -13,7 +14,7 @@ export class Fluentboards implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage boards in FluentBoards',
+		description: 'Manage boards and stages in FluentBoards',
 		defaults: {
 			name: 'FluentBoards',
 		},
@@ -38,11 +39,14 @@ export class Fluentboards implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Board', value: 'board' },
+					{ name: 'Stage', value: 'stage' },
 				],
 				default: 'board',
 			},
 			boardOperations,
 			...boardFields,
+			stageOperations,
+			...stageFields,
 		],
 	};
 
