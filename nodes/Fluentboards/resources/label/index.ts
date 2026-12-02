@@ -1,0 +1,168 @@
+import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
+import { boardLocator, labelLocator, taskLocator } from '../../shared/descriptions';
+import { getManyFields, idValue, operationRouting } from '../../shared/routing';
+
+const show = (operation: string[]) => ({ resource: ['label'], operation });
+const LABEL_PATH = '/projects/{boardId}/labels/{labelId}';
+
+/** preSend: adding a label to a task takes both IDs in the body. */
+export async function labelTaskBody(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	return {
+		...requestOptions,
+		body: { taskId: idValue(this, 'taskId'), labelId: idValue(this, 'labelId') },
+	};
+}
+
+export const labelOperations: INodeProperties = {
+	displayName: 'Operation',
+	name: 'operation',
+	type: 'options',
+	noDataExpression: true,
+	displayOptions: { show: { resource: ['label'] } },
+	options: [
+		{
+			name: 'Add to Task',
+			value: 'addToTask',
+			action: 'Add label to task',
+			description: 'Put a board label on a task',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/projects/{boardId}/labels/task',
+				rootProperty: 'label',
+				preSend: [labelTaskBody],
+			}),
+		},
+		{
+			name: 'Create',
+			value: 'create',
+			action: 'Create label',
+			description: 'Add a new label to a board',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/projects/{boardId}/labels',
+				rootProperty: 'label',
+			}),
+		},
+		{
+			name: 'Delete',
+			value: 'delete',
+			action: 'Delete label',
+			description: 'Permanently remove a label from a board and its tasks',
+			routing: operationRouting({ method: 'DELETE', path: LABEL_PATH, deleted: true }),
+		},
+		{
+			name: 'Get Many',
+			value: 'getAll',
+			action: 'Get many labels',
+			description: 'List the labels of a board',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/projects/{boardId}/labels',
+				rootProperty: 'labels',
+			}),
+		},
+		{
+			name: 'Remove From Task',
+			value: 'removeFromTask',
+			action: 'Remove label from task',
+			description: 'Take a label off a task; the label stays on the board',
+			routing: operationRouting({
+				method: 'DELETE',
+				path: '/projects/{boardId}/tasks/{taskId}/labels/{labelId}',
+				deleted: true,
+			}),
+		},
+		{
+			name: 'Update',
+			value: 'update',
+			action: 'Update label',
+			description: "Change a label's title or colors",
+			routing: operationRouting({ method: 'PUT', path: LABEL_PATH, rootProperty: 'label' }),
+		},
+	],
+	default: 'create',
+};
+
+const createColorFields: INodeProperties[] = [
+	{
+		displayName: 'Background Color',
+		name: 'backgroundColor',
+		type: 'color',
+		required: true,
+		default: '#4BCE97',
+		routing: { send: { type: 'body', property: 'bg_color' } },
+	},
+	{
+		displayName: 'Text Color',
+		name: 'textColor',
+		type: 'color',
+		required: true,
+		default: '#1D2125',
+		routing: { send: { type: 'body', property: 'color' } },
+	},
+];
+
+const updateColorFields: INodeProperties[] = [
+	{
+		displayName: 'Background Color',
+		name: 'backgroundColor',
+		type: 'color',
+		default: '',
+		routing: { send: { type: 'body', property: 'bg_color' } },
+	},
+	{
+		displayName: 'Text Color',
+		name: 'textColor',
+		type: 'color',
+		default: '',
+		routing: { send: { type: 'body', property: 'color' } },
+	},
+];
+
+export const labelFields: INodeProperties[] = [
+	{
+		...boardLocator,
+		displayOptions: {
+			show: show(['addToTask', 'create', 'delete', 'getAll', 'removeFromTask', 'update']),
+		},
+	},
+	{ ...taskLocator, displayOptions: { show: show(['addToTask', 'removeFromTask']) } },
+	{
+		...labelLocator,
+		displayOptions: { show: show(['addToTask', 'delete', 'removeFromTask', 'update']) },
+	},
+	...createColorFields.map((field) => ({ ...field, displayOptions: { show: show(['create']) } })),
+	{
+		displayName: 'Title',
+		name: 'title',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. Bug',
+		description: 'Label text. Labels can be color-only.',
+		displayOptions: { show: show(['create']) },
+		routing: { send: { type: 'body', property: 'label' } },
+	},
+	{
+		displayName: 'Update Fields',
+		name: 'updateFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: show(['update']) },
+		options: [
+			...updateColorFields,
+			{
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Bug',
+				routing: { send: { type: 'body', property: 'label' } },
+			},
+		],
+	},
+	...getManyFields(show(['getAll']), { paginated: false }),
+];
