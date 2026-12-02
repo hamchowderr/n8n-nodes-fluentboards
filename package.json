@@ -1,0 +1,56 @@
+{
+  "name": "n8n-nodes-fluentboards",
+  "version": "0.1.0",
+  "description": "n8n community node for FluentBoards (WordPress project management boards)",
+  "license": "MIT",
+  "homepage": "https://github.com/hamchowderr/n8n-nodes-fluentboards",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "fluentboards",
+    "wordpress",
+    "project-management",
+    "kanban"
+  ],
+  "author": {
+    "name": "chowderr",
+    "email": "admin@otakusolutions.io"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hamchowderr/n8n-nodes-fluentboards.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "vitest run --passWithNoTests"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [],
+    "nodes": [
+      "dist/nodes/Fluentboards/Fluentboards.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "*",
+    "@types/node": "22.20.7",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2",
+    "vitest": "3.2.7"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
