@@ -5,7 +5,7 @@ paths: ["nodes/**", "credentials/**", "test/**", "docs/research/**"]
 
 The facts every request has to respect. Full detail and sources: `docs/research/fluentboards-api.md`. Add each newly verified quirk to the list below, with the date and how it was verified.
 
-- Docs: https://developers.fluentboards.com/rest-api (source repo `WPManageNinja/fluent-boards-dev-doc`). Not yet checked against the plugin source or a live site.
+- Docs: https://developers.fluentboards.com/rest-api (source repo `WPManageNinja/fluent-boards-dev-doc`). Checked live on 2026-12-03 (see the verified quirks below).
 - Auth: WordPress application password over HTTP Basic, against `{site}/wp-json/fluent-boards/v2`. The username is the WP login, not the email. Plain-permalink sites need `?rest_route=`. Credential test: `GET /projects?per_page=1` (any logged-in user can call it; a user on no boards gets an empty list).
 - Permissions follow FluentBoards roles: WordPress admins and FluentBoards admins reach everything; board managers, members and viewers only their boards. Viewers are read-only.
 - Boards are `/projects` in the API. Use "Board" in the UI.
@@ -15,4 +15,6 @@ The facts every request has to respect. Full detail and sources: `docs/research/
 - Errors: 422 is a field → rule → message map or `{message}`; some routes send a bare JSON string; missing record is 404 `No query results for model ...`. Pro features off: `rest_no_route` or the message `This is a pro feature`.
 - Dates are site time, `Y-m-d H:i:s`.
 - Pro operations: every operation that needs FluentBoards Pro says so at the start of its description ("Requires FluentBoards Pro."), and a missing Pro route becomes "This operation needs FluentBoards Pro".
-- Verified quirks (add each one as it is found, with the date and how it was verified): none yet.
+- Verified quirks (add each one as it is found, with the date and how it was verified):
+  - 2026-12-03, live run of the built node through n8n-core's RoutingNode against FluentBoards 2.4.0 (free) on the test site, 36/36 checks: every board, stage, task, label and comment operation, nested bodies, one-PUT-per-property updates, plain permalinks, method override and the 401/404 messages behave as documented.
+  - 2026-12-03, same run: a new board comes with 5 default labels. Moving a task into a stage whose default status is closed (for example "Done") closes the task. Deleting a task answers later reads with "Task not found", not the model 404.
