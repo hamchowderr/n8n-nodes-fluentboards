@@ -83,7 +83,7 @@ Tell your workflow what should happen on a board:
 
 - **🆓 Works on the free plugin.** Every action operation runs on free FluentBoards. Only the trigger's deliveries need FluentBoards Pro.
 - **🏠 Your site, your data.** Requests go straight from n8n to your WordPress site with an application password. Nothing sits in between.
-- **🧩 Handles the API's quirks for you.** FluentBoards takes one change per update request, nests some bodies and not others, and needs a title on every board update. The node deals with all of that, so **Update** just changes the fields you set.
+- **🧩 Handles the API's quirks for you.** FluentBoards takes one change per update request and nests some bodies and not others. The node follows the API as documented, so **Update** sends exactly the fields you set.
 - **🔐 Safe webhooks.** The trigger registers its own webhook with a fresh secret and drops any request that doesn't carry it.
 - **🧪 Tested against the real thing.** Unit tests for every operation, plus live runs against a FluentBoards 2.4.0 site through n8n's own request engine.
 - **🛠️ Odd hosts covered.** Plain-permalink sites and hosts that block PUT and DELETE both work, with one setting each.
@@ -198,7 +198,8 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 - **Task > Update** changes only the fields you set. FluentBoards takes one change per request, so the node sends one request per field and returns the task after the last one. Changing the due date reopens a completed task (FluentBoards' rule).
 - **Task > Move** moves a task to another stage, and optionally to another board (enter that board's stage by ID).
 - Dates accept any ISO 8601 value, such as `2026-12-31` or `2026-12-31T17:00`. FluentBoards stores them in the site's time zone, so the time is sent as written.
-- **Board > Update** reads the current title first when you don't set one, because FluentBoards requires a title on every update.
+- **Board > Update** needs **Title** every time, because FluentBoards requires it on every board update. Send the current title to keep it.
+- **Stage > Create** returns what FluentBoards sends back: the new stage plus any stage whose position moved.
 - **Label > Remove From Task** takes the label off the task; the label stays on the board. **Label > Delete** removes it from the board and every task.
 
 Example: create a task when a form is submitted, then post a comment on it.

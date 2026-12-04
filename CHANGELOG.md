@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Follow the API as documented, with no workarounds: Board > Update now takes a required Title instead of reading the current one, and Stage > Create returns FluentBoards' `updatedStages` list instead of guessing the new stage.
 - Output option on every operation that returns records: Simplified (default), Raw, or Selected Fields (always with the ID). Replaces the Simplify toggle and now covers stages and labels too.
 - Descriptions on every parameter, so AI agents can choose and fill them.
 - FluentBoards node: Board, Stage, Task, Label and Comment resources.
