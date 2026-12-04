@@ -1,6 +1,6 @@
 import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
-import { boardLocator, labelLocator, taskLocator } from '../../shared/descriptions';
-import { getManyFields, idValue, operationRouting } from '../../shared/routing';
+import { LABEL_SIMPLE_FIELDS, boardLocator, labelLocator, taskLocator } from '../../shared/descriptions';
+import { getManyFields, idValue, operationRouting, outputFields } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['label'], operation });
 const LABEL_PATH = '/projects/{boardId}/labels/{labelId}';
@@ -33,6 +33,7 @@ export const labelOperations: INodeProperties = {
 				path: '/projects/{boardId}/labels/task',
 				rootProperty: 'label',
 				preSend: [labelTaskBody],
+				simplifyFields: LABEL_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -44,6 +45,7 @@ export const labelOperations: INodeProperties = {
 				method: 'POST',
 				path: '/projects/{boardId}/labels',
 				rootProperty: 'label',
+				simplifyFields: LABEL_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -62,6 +64,7 @@ export const labelOperations: INodeProperties = {
 				method: 'GET',
 				path: '/projects/{boardId}/labels',
 				rootProperty: 'labels',
+				simplifyFields: LABEL_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -80,7 +83,12 @@ export const labelOperations: INodeProperties = {
 			value: 'update',
 			action: 'Update label',
 			description: "Change a label's title or colors",
-			routing: operationRouting({ method: 'PUT', path: LABEL_PATH, rootProperty: 'label' }),
+			routing: operationRouting({
+				method: 'PUT',
+				path: LABEL_PATH,
+				rootProperty: 'label',
+				simplifyFields: LABEL_SIMPLE_FIELDS,
+			}),
 		},
 	],
 	default: 'create',
@@ -90,6 +98,7 @@ const createColorFields: INodeProperties[] = [
 	{
 		displayName: 'Background Color',
 		name: 'backgroundColor',
+		description: 'Background color of the label',
 		type: 'color',
 		required: true,
 		default: '#4BCE97',
@@ -98,6 +107,7 @@ const createColorFields: INodeProperties[] = [
 	{
 		displayName: 'Text Color',
 		name: 'textColor',
+		description: 'Text color of the label',
 		type: 'color',
 		required: true,
 		default: '#1D2125',
@@ -109,6 +119,7 @@ const updateColorFields: INodeProperties[] = [
 	{
 		displayName: 'Background Color',
 		name: 'backgroundColor',
+		description: 'New background color of the label',
 		type: 'color',
 		default: '',
 		routing: { send: { type: 'body', property: 'bg_color' } },
@@ -116,6 +127,7 @@ const updateColorFields: INodeProperties[] = [
 	{
 		displayName: 'Text Color',
 		name: 'textColor',
+		description: 'New text color of the label',
 		type: 'color',
 		default: '',
 		routing: { send: { type: 'body', property: 'color' } },
@@ -160,9 +172,11 @@ export const labelFields: INodeProperties[] = [
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. Bug',
+				description: 'New text of the label',
 				routing: { send: { type: 'body', property: 'label' } },
 			},
 		],
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
+	...outputFields(show(['addToTask', 'create', 'getAll', 'update'])),
 ];

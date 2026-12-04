@@ -75,3 +75,40 @@ describe('node description', () => {
 		expect(description.properties[1].name).toBe('operation');
 	});
 });
+
+describe('AI agent readiness', () => {
+	const shown = (property: INodeProperties, resource: string, operation: string) =>
+		(property.displayOptions?.show?.resource ?? []).includes(resource) &&
+		(property.displayOptions?.show?.operation ?? []).includes(operation);
+
+	const recordRows = rows.filter((row) => !/delete|removeFromTask/i.test(row.operation));
+
+	it.each(recordRows.map((row) => [`${row.resource}.${row.operation}`, row] as const))(
+		'%s offers the Output option',
+		(_name, row) => {
+			const output = description.properties.find(
+				(property) => property.name === 'output' && shown(property, row.resource, row.operation),
+			);
+			expect(output?.default).toBe('simplified');
+		},
+	);
+
+	it.each(cases)('%s has an action and a description', (_name, row) => {
+		expect(row.option.action).toBeTruthy();
+		expect(row.option.description).toBeTruthy();
+	});
+
+	it('every parameter a model fills has a description', () => {
+		const missing: string[] = [];
+		const walk = (properties: INodeProperties[], prefix = '') => {
+			for (const property of properties) {
+				if (['operation', 'resource'].includes(property.name) || property.type === 'notice') continue;
+				const container = ['collection', 'fixedCollection'].includes(property.type);
+				if (!container && !property.description) missing.push(prefix + property.name);
+				if (container) walk((property.options ?? []) as INodeProperties[], `${property.name}.`);
+			}
+		};
+		walk(description.properties);
+		expect(missing).toEqual([]);
+	});
+});

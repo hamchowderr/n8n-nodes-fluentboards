@@ -5,7 +5,7 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 import { COMMENT_SIMPLE_FIELDS, boardLocator, taskLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, simplifyField } from '../../shared/routing';
+import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['comment'], operation });
 const COMMENT_PATH = '/projects/{boardId}/tasks/comments/{commentId}';
@@ -99,6 +99,7 @@ export const commentFields: INodeProperties[] = [
 	{
 		displayName: 'Comment',
 		name: 'comment',
+		description: 'Text of the comment. Plain text or simple HTML.',
 		type: 'string',
 		typeOptions: { rows: 3 },
 		required: true,
@@ -152,6 +153,7 @@ export const commentFields: INodeProperties[] = [
 			{
 				displayName: 'Sort',
 				name: 'sort',
+				description: 'Order of the comments: newest or oldest first',
 				type: 'options',
 				options: [
 					{ name: 'Newest First', value: 'newest' },
@@ -162,5 +164,5 @@ export const commentFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['create', 'getAll', 'update'])),
+	...outputFields(show(['create', 'getAll', 'update'])),
 ];

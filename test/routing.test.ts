@@ -17,7 +17,8 @@ import {
 	paginateAll,
 	propertyUpdates,
 	resolvePathParameters,
-	simplify,
+	shapeOutput,
+	outputFields,
 	toFluentDate,
 	unwrap,
 } from '../nodes/Fluentboards/shared/routing';
@@ -146,15 +147,44 @@ describe('postReceive helpers', () => {
 		expect(out).toHaveLength(2);
 	});
 
-	it('simplify keeps the listed fields only when on', async () => {
-		const on = context({ simplify: true }).ctx;
-		const off = context({ simplify: false }).ctx;
-		const input = items({ id: 1, email: 'a@example.com', noise: true });
-		expect((await simplify(['id', 'email']).call(on, input, ok({})))[0].json).toEqual({
-			id: 1,
-			email: 'a@example.com',
+	it('Output: Simplified keeps the listed fields, and is the default', async () => {
+		const input = items({ id: 1, title: 'a', noise: true });
+		for (const params of [{ output: 'simplified' }, {}]) {
+			const { ctx } = context(params);
+			expect((await shapeOutput(['id', 'title']).call(ctx, input, ok({})))[0].json).toEqual({
+				id: 1,
+				title: 'a',
+			});
+		}
+	});
+
+	it('Output: Raw keeps every field', async () => {
+		const { ctx } = context({ output: 'raw' });
+		const input = items({ id: 1, noise: true });
+		expect((await shapeOutput(['id']).call(ctx, input, ok({})))[0].json).toHaveProperty('noise');
+	});
+
+	it('Output: Selected Fields keeps the listed fields plus the ID', async () => {
+		const { ctx } = context({ output: 'selected', outputFields: ' status, due_at ,,id' });
+		const input = items({ id: 7, title: 'a', status: 'open', due_at: null, noise: true });
+		expect((await shapeOutput(['title']).call(ctx, input, ok({})))[0].json).toEqual({
+			id: 7,
+			status: 'open',
+			due_at: null,
 		});
-		expect((await simplify(['id']).call(off, input, ok({})))[0].json).toHaveProperty('noise');
+	});
+
+	it('outputFields gives an Output option and a Fields list shown for Selected Fields', () => {
+		const [output, fields] = outputFields({ resource: ['task'], operation: ['get'] });
+		expect(output.name).toBe('output');
+		expect(output.default).toBe('simplified');
+		expect((output.options ?? []).map((o) => (o as { value: string }).value)).toEqual([
+			'simplified',
+			'raw',
+			'selected',
+		]);
+		expect(fields.name).toBe('outputFields');
+		expect(fields.displayOptions?.show?.output).toEqual(['selected']);
 	});
 
 	it('markDeleted returns deleted: true', async () => {

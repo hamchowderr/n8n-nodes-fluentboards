@@ -38,11 +38,11 @@ export interface OperationSpec {
 	rootProperty?: string;
 	/** Replace the response with `{ deleted: true }`. */
 	deleted?: boolean;
-	/** Fields kept when the 'Simplify' parameter is on. */
+	/** Fields kept when 'Output' is 'Simplified' (10 or fewer). Adds the 'Output' handling. */
 	simplifyFields?: string[];
 	/** Extra preSend steps, run after path parameters are resolved. */
 	preSend?: PreSendAction[];
-	/** Extra postReceive steps, run after unwrapping and simplifying. */
+	/** Extra postReceive steps, run after unwrapping and before the 'Output' shaping. */
 	postReceive?: PostReceiveAction[];
 }
 
@@ -193,20 +193,37 @@ export function unwrap(path: string): PostReceiveAction {
 	};
 }
 
-/** postReceive factory: keeps only `fields` when the 'Simplify' parameter is on. */
-export function simplify(fields: string[]): PostReceiveAction {
+/** Values of the 'Output' parameter. */
+export type OutputMode = 'simplified' | 'raw' | 'selected';
+
+function pick(json: IDataObject, fields: string[]): IDataObject {
+	const out: IDataObject = {};
+	for (const field of fields) {
+		if (json[field] !== undefined) out[field] = json[field];
+	}
+	return out;
+}
+
+/**
+ * postReceive factory for the 'Output' parameter: 'simplified' keeps `fields`,
+ * 'selected' keeps the fields listed in 'Fields' plus `id`, 'raw' keeps all.
+ */
+export function shapeOutput(fields: string[]): PostReceiveAction {
 	return async function (
 		this: IExecuteSingleFunctions,
 		items: INodeExecutionData[],
 	): Promise<INodeExecutionData[]> {
-		if (!(this.getNodeParameter('simplify', false) as boolean)) return items;
-		return items.map((item) => {
-			const json: IDataObject = {};
-			for (const field of fields) {
-				if (item.json[field] !== undefined) json[field] = item.json[field];
-			}
-			return { ...item, json };
-		});
+		const mode = this.getNodeParameter('output', 'simplified') as OutputMode;
+		if (mode === 'raw') return items;
+		let keep = fields;
+		if (mode === 'selected') {
+			const listed = String(this.getNodeParameter('outputFields', '') ?? '')
+				.split(',')
+				.map((field) => field.trim())
+				.filter((field) => field);
+			keep = ['id', ...listed.filter((field) => field !== 'id')];
+		}
+		return items.map((item) => ({ ...item, json: pick(item.json, keep) }));
 	};
 }
 
@@ -251,8 +268,8 @@ export function operationRouting(spec: OperationSpec): INodePropertyOptions['rou
 	} else if (spec.rootProperty) {
 		postReceive.push(unwrap(spec.rootProperty));
 	}
-	if (spec.simplifyFields) postReceive.push(simplify(spec.simplifyFields));
 	postReceive.push(...(spec.postReceive ?? []));
+	if (spec.simplifyFields) postReceive.push(shapeOutput(spec.simplifyFields));
 
 	return {
 		request: { method: spec.method, url: spec.path },
@@ -309,16 +326,48 @@ export function getManyFields(
 	];
 }
 
-/** The 'Simplify' toggle (n8n UX guidelines: exact name and description). */
-export function simplifyField(show: NonNullable<IDisplayOptions['show']>): INodeProperties {
-	return {
-		displayName: 'Simplify',
-		name: 'simplify',
-		type: 'boolean',
-		displayOptions: { show },
-		default: true,
-		description: 'Whether to return a simplified version of the response instead of the raw data',
-	};
+/**
+ * The 'Output' option (n8n UX guidelines for AI tools with large outputs):
+ * Simplified, Raw, or Selected Fields (always with the ID).
+ */
+export function outputFields(show: NonNullable<IDisplayOptions['show']>): INodeProperties[] {
+	return [
+		{
+			displayName: 'Output',
+			name: 'output',
+			type: 'options',
+			displayOptions: { show },
+			options: [
+				{
+					name: 'Simplified',
+					value: 'simplified',
+					description: 'Return the 10 or fewer most-used fields',
+				},
+				{
+					name: 'Raw',
+					value: 'raw',
+					description: 'Return every field FluentBoards sends',
+				},
+				{
+					name: 'Selected Fields',
+					value: 'selected',
+					description: 'Return only the fields you list, plus the ID',
+				},
+			],
+			default: 'simplified',
+			description: 'How much of each record to return',
+		},
+		{
+			displayName: 'Fields',
+			name: 'outputFields',
+			type: 'string',
+			displayOptions: { show: { ...show, output: ['selected'] } },
+			default: '',
+			placeholder: 'e.g. title, status, due_at',
+			description:
+				"Comma-separated FluentBoards field names to return. The ID is always included. Use 'Raw' once to see every field name.",
+		},
+	];
 }
 
 /** preSend factory: merges fixed values into the request body. */

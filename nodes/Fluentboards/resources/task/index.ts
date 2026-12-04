@@ -17,7 +17,7 @@ import {
 	idValue,
 	operationRouting,
 	propertyUpdates,
-	simplifyField,
+	outputFields,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['task'], operation });
@@ -201,6 +201,7 @@ export const taskFields: INodeProperties[] = [
 	{
 		displayName: 'Title',
 		name: 'title',
+		description: 'Short name of the task',
 		type: 'string',
 		required: true,
 		default: '',
@@ -227,6 +228,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Description',
 				name: 'description',
+				description: 'Longer details of the task. Plain text or simple HTML.',
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
@@ -260,6 +262,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Priority',
 				name: 'priority',
+				description: 'How urgent the task is',
 				type: 'options',
 				options: priorityOptions,
 				default: '',
@@ -285,6 +288,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Description',
 				name: 'description',
+				description: 'New details of the task. Plain text or simple HTML.',
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
@@ -304,6 +308,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Priority',
 				name: 'priority',
+				description: 'New priority of the task',
 				type: 'options',
 				options: priorityOptions,
 				default: '',
@@ -313,6 +318,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Status',
 				name: 'status',
+				description: 'Open or Closed (completed)',
 				type: 'options',
 				options: [
 					{ name: 'Completed', value: 'closed' },
@@ -323,6 +329,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Title',
 				name: 'title',
+				description: 'New title for the task',
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. Write release notes',
@@ -377,6 +384,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Due',
 				name: 'dueDate',
+				description: 'Only tasks due in this period',
 				type: 'multiOptions',
 				options: [
 					{ name: 'Next Week', value: 'next-week' },
@@ -411,6 +419,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Priority',
 				name: 'priority',
+				description: 'Only tasks with these priorities',
 				type: 'multiOptions',
 				options: priorityOptions.filter((option) => option.value !== ''),
 				default: [],
@@ -443,6 +452,7 @@ export const taskFields: INodeProperties[] = [
 			{
 				displayName: 'Status',
 				name: 'taskStatus',
+				description: 'Only open or only closed tasks',
 				type: 'multiOptions',
 				options: [
 					{ name: 'Archived', value: 'archived' },
@@ -454,5 +464,5 @@ export const taskFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['create', 'get', 'getAll', 'move', 'update'])),
+	...outputFields(show(['create', 'get', 'getAll', 'move', 'update'])),
 ];

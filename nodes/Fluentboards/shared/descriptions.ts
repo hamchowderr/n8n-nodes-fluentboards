@@ -4,10 +4,16 @@ import type { INodeProperties } from 'n8n-workflow';
  * A resource locator with a searchable list mode and an ID mode. The modes are
  * written inline so the linter sees them as locator modes.
  */
-function locator(displayName: string, name: string, searchListMethod: string): INodeProperties {
+function locator(
+	displayName: string,
+	name: string,
+	searchListMethod: string,
+	description: string,
+): INodeProperties {
 	return {
 		displayName,
 		name,
+		description,
 		type: 'resourceLocator',
 		default: { mode: 'list', value: '' },
 		required: true,
@@ -35,10 +41,30 @@ function locator(displayName: string, name: string, searchListMethod: string): I
 	};
 }
 
-export const boardLocator = locator('Board', 'boardId', 'searchBoards');
-export const stageLocator = locator('Stage', 'stageId', 'searchStages');
-export const taskLocator = locator('Task', 'taskId', 'searchTasks');
-export const labelLocator = locator('Label', 'labelId', 'searchLabels');
+export const boardLocator = locator(
+	'Board',
+	'boardId',
+	'searchBoards',
+	'The board to work in. Pick it from the list or enter its numeric ID.',
+);
+export const stageLocator = locator(
+	'Stage',
+	'stageId',
+	'searchStages',
+	"A stage (column) of the board in 'Board'. Pick it from the list or enter its numeric ID.",
+);
+export const taskLocator = locator(
+	'Task',
+	'taskId',
+	'searchTasks',
+	"A task on the board in 'Board'. Pick it from the list or enter its numeric ID.",
+);
+export const labelLocator = locator(
+	'Label',
+	'labelId',
+	'searchLabels',
+	"A label of the board in 'Board'. Pick it from the list or enter its numeric ID.",
+);
 
 export const priorityOptions = [
 	{ name: 'High', value: 'high' },
@@ -48,7 +74,7 @@ export const priorityOptions = [
 	{ name: 'Urgent', value: 'urgent' },
 ];
 
-/** Fields kept by 'Simplify' for boards: the ten most used, most used first. */
+/** Fields kept by 'Output: Simplified' for boards: the ten most used, most used first. */
 export const BOARD_SIMPLE_FIELDS = [
 	'id',
 	'title',
@@ -62,7 +88,7 @@ export const BOARD_SIMPLE_FIELDS = [
 	'updated_at',
 ];
 
-/** Fields kept by 'Simplify' for tasks. */
+/** Fields kept by 'Output: Simplified' for tasks. */
 export const TASK_SIMPLE_FIELDS = [
 	'id',
 	'title',
@@ -76,7 +102,7 @@ export const TASK_SIMPLE_FIELDS = [
 	'created_at',
 ];
 
-/** Fields kept by 'Simplify' for comments. */
+/** Fields kept by 'Output: Simplified' for comments. */
 export const COMMENT_SIMPLE_FIELDS = [
 	'id',
 	'task_id',
@@ -89,3 +115,19 @@ export const COMMENT_SIMPLE_FIELDS = [
 	'created_by',
 	'created_at',
 ];
+
+/** Fields kept by 'Output: Simplified' for stages. */
+export const STAGE_SIMPLE_FIELDS = [
+	'id',
+	'board_id',
+	'title',
+	'position',
+	'color',
+	'bg_color',
+	'settings',
+	'archived_at',
+	'created_at',
+];
+
+/** Fields kept by 'Output: Simplified' for labels. */
+export const LABEL_SIMPLE_FIELDS = ['id', 'board_id', 'title', 'color', 'bg_color', 'created_at'];
