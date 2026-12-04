@@ -1,6 +1,7 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { listSearch, loadOptions } from './listSearch';
 import { boardFields, boardOperations } from './resources/board';
+import { commentFields, commentOperations } from './resources/comment';
 import { labelFields, labelOperations } from './resources/label';
 import { stageFields, stageOperations } from './resources/stage';
 import { taskFields, taskOperations } from './resources/task';
@@ -16,7 +17,7 @@ export class Fluentboards implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage boards, stages, tasks and labels in FluentBoards',
+		description: 'Manage boards, stages, tasks, labels and comments in FluentBoards',
 		defaults: {
 			name: 'FluentBoards',
 		},
@@ -41,6 +42,7 @@ export class Fluentboards implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Board', value: 'board' },
+					{ name: 'Comment', value: 'comment' },
 					{ name: 'Label', value: 'label' },
 					{ name: 'Stage', value: 'stage' },
 					{ name: 'Task', value: 'task' },
@@ -55,6 +57,8 @@ export class Fluentboards implements INodeType {
 			...taskFields,
 			labelOperations,
 			...labelFields,
+			commentOperations,
+			...commentFields,
 		],
 	};
 
