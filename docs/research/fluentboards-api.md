@@ -102,10 +102,10 @@ One webhook trigger. `checkExists` lists webhooks and matches `value.url`; `crea
 
 ## 4. Gotchas
 
-- `PUT /projects/{id}` requires `title` even when only the description changes: the node reads the current title first.
+- `PUT /projects/{id}` requires `title` even when only the description changes (documented): the node's Board > Update has a required Title.
 - Task update: `assignees` toggles each ID (adds or removes); `stage_id` is validated but not applied (use move-task); changing `due_at` reopens a closed task; `archived_at` non-empty archives, `null` restores (fails if the stage is archived); `settings` replaces the whole object.
 - `GET /projects/{board_id}/tasks/{task_id}` returns the parent when the ID is a subtask.
-- Creating a stage returns every stage (`updatedStages`); the new one is the highest ID.
+- Creating a stage returns `updatedStages`: every stage changed in the last minute (the new one plus any whose position shifted), as documented. The node returns that list as-is.
 - Task create requires `task[board_id]` equal to the path board and `task[stage_id]` on that board.
 - Without the Fluent Roadmap add-on only `to-do` boards are listed. The node always creates `to-do` boards.
 - `POST /managers` is documented as broken.

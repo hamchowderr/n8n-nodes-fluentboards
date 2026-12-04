@@ -7,7 +7,6 @@ import type {
 import { BOARD_SIMPLE_FIELDS, boardLocator } from '../../shared/descriptions';
 import {
 	getManyFields,
-	keepCurrentValue,
 	operationRouting,
 	outputFields,
 } from '../../shared/routing';
@@ -110,7 +109,6 @@ export const boardOperations: INodeProperties = {
 				path: GET_PATH,
 				rootProperty: 'board',
 				simplifyFields: BOARD_SIMPLE_FIELDS,
-				preSend: [keepCurrentValue(GET_PATH, 'board', '', 'title')],
 			}),
 		},
 	],
@@ -132,6 +130,18 @@ export const boardFields: INodeProperties[] = [
 		placeholder: 'e.g. Website Launch',
 		displayOptions: { show: show(['create']) },
 		routing: { send: { type: 'body', property: 'board.title' } },
+	},
+	{
+		displayName: 'Title',
+		name: 'title',
+		description:
+			'Title of the board. FluentBoards requires it on every update, so send the current title to keep it.',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'e.g. Website Launch',
+		displayOptions: { show: show(['update']) },
+		routing: { send: { type: 'body', property: 'title' } },
 	},
 	{
 		displayName: 'Additional Fields',
@@ -211,15 +221,6 @@ export const boardFields: INodeProperties[] = [
 				default: '',
 				placeholder: 'e.g. Everything for the spring launch',
 				routing: { send: { type: 'body', property: 'description' } },
-			},
-			{
-				displayName: 'Title',
-				name: 'title',
-				description: 'New title for the board',
-				type: 'string',
-				default: '',
-				placeholder: 'e.g. Website Launch',
-				routing: { send: { type: 'body', property: 'title' } },
 			},
 		],
 	},

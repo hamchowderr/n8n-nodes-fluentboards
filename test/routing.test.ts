@@ -11,7 +11,6 @@ import { describe, expect, it, vi } from 'vitest';
 import {
 	addToBody,
 	checkResponse,
-	keepCurrentValue,
 	markDeleted,
 	paginate,
 	paginateAll,
@@ -200,29 +199,6 @@ describe('preSend helpers', () => {
 		expect(out.body).toEqual({ a: 1, type: 'to-do' });
 	});
 
-	it('keepCurrentValue reads the title when it is missing', async () => {
-		const { ctx, request } = context({ boardId: rl('id', '4') }, [
-			{ statusCode: 200, body: { board: { id: 4, title: 'Launch' } } },
-		]);
-		const out = await keepCurrentValue('/projects/{boardId}', 'board', '', 'title').call(ctx, {
-			url: '/projects/4',
-			body: { description: 'x' },
-		});
-		expect(out.body).toEqual({ description: 'x', title: 'Launch' });
-		expect(request).toHaveBeenCalledOnce();
-	});
-
-	it('keepCurrentValue does nothing when the title is set', async () => {
-		const { ctx, request } = context({ boardId: rl('id', '4') });
-		const options: IHttpRequestOptions = { url: '/projects/4', body: { title: 'New' } };
-		expect(
-			await keepCurrentValue('/projects/{boardId}', 'board', '', 'title').call(ctx, options),
-		).toBe(options);
-		expect(request).not.toHaveBeenCalled();
-	});
-});
-
-describe('paginateAll', () => {
 	it('reads every page once and stops on a short page', async () => {
 		const pageSizes = [100, 100, 7];
 		const makeRoutingRequest = vi.fn(async (request: DeclarativeRestApiSettings.ResultOptions) => {
