@@ -1,28 +1,9 @@
-import type {
-	IDataObject,
-	IExecuteSingleFunctions,
-	INodeExecutionData,
-	INodeProperties,
-} from 'n8n-workflow';
+import type { INodeProperties } from 'n8n-workflow';
 import { STAGE_SIMPLE_FIELDS, boardLocator, stageLocator } from '../../shared/descriptions';
 import { getManyFields, operationRouting, outputFields, propertyUpdates } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['stage'], operation });
 const STAGE_PATH = '/projects/{boardId}/update-stage-property/{stageId}';
-
-/**
- * postReceive: creating a stage returns every stage of the board
- * (`updatedStages`). The new stage is the one with the highest ID.
- */
-export async function pickNewStage(
-	this: IExecuteSingleFunctions,
-	items: INodeExecutionData[],
-): Promise<INodeExecutionData[]> {
-	const stages = items[0]?.json?.updatedStages;
-	if (!Array.isArray(stages) || stages.length === 0) return items;
-	const newest = (stages as IDataObject[]).reduce((a, b) => (Number(b.id) > Number(a.id) ? b : a));
-	return [{ json: newest }];
-}
 
 export const stageOperations: INodeProperties = {
 	displayName: 'Operation',
@@ -47,11 +28,12 @@ export const stageOperations: INodeProperties = {
 			name: 'Create',
 			value: 'create',
 			action: 'Create stage',
-			description: 'Add a new stage (column) to a board',
+			description:
+				'Add a new stage (column) to a board. Returns every stage FluentBoards changed: the new one and any whose position moved.',
 			routing: operationRouting({
 				method: 'POST',
 				path: '/projects/{boardId}/stage-create',
-				postReceive: [pickNewStage],
+				rootProperty: 'updatedStages',
 				simplifyFields: STAGE_SIMPLE_FIELDS,
 			}),
 		},

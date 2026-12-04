@@ -110,33 +110,6 @@ export const resolvePathParameters: PreSendAction = async function (
 };
 
 /**
- * preSend factory: FluentBoards requires `key` on some updates (a board's title). When the user left it out, the current value is read first
- * so that the update only changes what the user set.
- */
-export function keepCurrentValue(
-	getPathTemplate: string,
-	rootProperty: string,
-	bodyPath: string,
-	key: string,
-): PreSendAction {
-	return async function (
-		this: IExecuteSingleFunctions,
-		requestOptions: IHttpRequestOptions,
-	): Promise<IHttpRequestOptions> {
-		const body = { ...((requestOptions.body as IDataObject) ?? {}) };
-		const target = (bodyPath ? ((body[bodyPath] as IDataObject) ?? {}) : body) as IDataObject;
-		if (target[key] !== undefined && target[key] !== '') return requestOptions;
-		const { url, qs } = await resolvePath.call(this, getPathTemplate);
-		const response = await fluentApiRequest.call(this, 'GET', url, qs, undefined, {
-			itemIndex: itemIndexOf(this),
-		});
-		const record = getPath(response, rootProperty) as IDataObject | undefined;
-		const next = { ...target, [key]: record?.[key] };
-		return { ...requestOptions, body: bodyPath ? { ...body, [bodyPath]: next } : next };
-	};
-}
-
-/**
  * postReceive factory: for endpoints whose response doesn't hold the record
  * (stage and label changes), reads the record again and returns it.
  */
