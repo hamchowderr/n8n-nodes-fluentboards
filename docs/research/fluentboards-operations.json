@@ -1,0 +1,1885 @@
+[
+ {
+  "g": "activities",
+  "m": "GET",
+  "p": "/projects/{board_id}/activities",
+  "t": "List board activities",
+  "pro": false
+ },
+ {
+  "g": "activities",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/activities",
+  "t": "List task activities",
+  "pro": false
+ },
+ {
+  "g": "activities",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/comments-and-activities",
+  "t": "List task comments and activities as one feed",
+  "pro": false
+ },
+ {
+  "g": "activities",
+  "m": "GET",
+  "p": "/member/{id}/activities",
+  "t": "List a member's activities",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "GET",
+  "p": "/admin/feature-modules",
+  "t": "Get feature modules and add-on plugins",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "POST",
+  "p": "/admin/feature-modules",
+  "t": "Save feature modules",
+  "pro": true
+ },
+ {
+  "g": "admin",
+  "m": "POST",
+  "p": "/admin/feature-modules/install-plugin",
+  "t": "Install/activate a companion plugin",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "GET",
+  "p": "/admin/general-settings",
+  "t": "Get general settings",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "POST",
+  "p": "/admin/general-settings",
+  "t": "Save general settings",
+  "pro": true
+ },
+ {
+  "g": "admin",
+  "m": "GET",
+  "p": "/admin/pages",
+  "t": "List published WordPress pages",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "GET",
+  "p": "/admin/mcp/status",
+  "t": "MCP adapter status",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "POST",
+  "p": "/admin/mcp/toggle",
+  "t": "Enable or disable FluentBoards MCP tools",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "POST",
+  "p": "/admin/mcp/install-adapter",
+  "t": "Install the FluentHub MCP adapter",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "GET",
+  "p": "/admin/mcp/config-snippet",
+  "t": "MCP client configuration snippet",
+  "pro": false
+ },
+ {
+  "g": "admin",
+  "m": "GET",
+  "p": "/license",
+  "t": "License status",
+  "pro": true
+ },
+ {
+  "g": "admin",
+  "m": "POST",
+  "p": "/license",
+  "t": "Activate a license key",
+  "pro": true
+ },
+ {
+  "g": "admin",
+  "m": "DELETE",
+  "p": "/license",
+  "t": "Deactivate the license",
+  "pro": true
+ },
+ {
+  "g": "ai",
+  "m": "GET",
+  "p": "/ai/settings",
+  "t": "Get AI settings (admin)",
+  "pro": false
+ },
+ {
+  "g": "ai",
+  "m": "POST",
+  "p": "/ai/settings",
+  "t": "Save AI settings (admin)",
+  "pro": false
+ },
+ {
+  "g": "ai",
+  "m": "POST",
+  "p": "/ai/models",
+  "t": "List models for a provider (admin)",
+  "pro": false
+ },
+ {
+  "g": "ai",
+  "m": "POST",
+  "p": "/ai/test",
+  "t": "Test provider credentials (admin)",
+  "pro": false
+ },
+ {
+  "g": "ai",
+  "m": "POST",
+  "p": "/ai/generate",
+  "t": "Generate or transform text",
+  "pro": false
+ },
+ {
+  "g": "ai",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/ai-assist",
+  "t": "Summarize a task, suggest subtasks, or suggest labels/priority",
+  "pro": false
+ },
+ {
+  "g": "ai",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/ai-apply-suggestions",
+  "t": "Apply suggested labels and priority",
+  "pro": false
+ },
+ {
+  "g": "attachments",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/attachment",
+  "t": "List task attachments",
+  "pro": true
+ },
+ {
+  "g": "attachments",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/add-task-attachment-file",
+  "t": "Upload one or more files",
+  "pro": true
+ },
+ {
+  "g": "attachments",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/add-task-attachment-file-chunk",
+  "t": "Upload a large file in chunks",
+  "pro": true
+ },
+ {
+  "g": "attachments",
+  "m": "POST",
+  "p": "/tasks/{task_id}/add-attachment",
+  "t": "Attach an external URL",
+  "pro": true
+ },
+ {
+  "g": "attachments",
+  "m": "PUT",
+  "p": "/tasks/{task_id}/attachment-update/{attachment_id}",
+  "t": "Rename an attachment",
+  "pro": true
+ },
+ {
+  "g": "attachments",
+  "m": "DELETE",
+  "p": "/tasks/{task_id}/attachment-delete/{attachment_id}",
+  "t": "Delete an attachment",
+  "pro": true
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects",
+  "t": "List boards",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "POST",
+  "p": "/projects",
+  "t": "Create a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/get-default-board-colors",
+  "t": "Get the default background palette",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/list-of-boards",
+  "t": "List all accessible boards with their stages",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/user-accessible-boards",
+  "t": "Search accessible boards (lightweight)",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/crm-associated-boards/{associated_id}",
+  "t": "List boards linked to a FluentCRM contact",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/currencies",
+  "t": "List supported currencies",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/user-admin-in-boards",
+  "t": "List the current user's board relations",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/recent-boards",
+  "t": "List recently opened boards",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/pinned-boards",
+  "t": "List pinned boards",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "POST",
+  "p": "/projects/onboard",
+  "t": "Create the first board during onboarding",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/skip-onboarding",
+  "t": "Skip onboarding",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/{board_id}",
+  "t": "Get a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/{board_id}/has-data-changed",
+  "t": "Get board changes since a cursor",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}",
+  "t": "Update title and description",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/update-board-properties",
+  "t": "Update roadmap page and stage-change email settings",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "DELETE",
+  "p": "/projects/{board_id}",
+  "t": "Delete a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/archive-board",
+  "t": "Archive a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/restore-board",
+  "t": "Restore an archived board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "POST",
+  "p": "/projects/{board_id}/duplicate-board",
+  "t": "Duplicate a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/pin-board",
+  "t": "Pin a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/unpin-board",
+  "t": "Unpin a board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/upload/background",
+  "t": "Set or reset the background",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "POST",
+  "p": "/projects/{board_id}/upload/background-image",
+  "t": "Upload a background image",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "POST",
+  "p": "/projects/{board_id}/crm-contact",
+  "t": "Set the board's FluentCRM contact",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/{board_id}/crm-contacts",
+  "t": "List FluentCRM contacts linked to the board",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/{board_id}/board-menu-items",
+  "t": "Get the board menu items",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "GET",
+  "p": "/projects/{board_id}/public-access-settings",
+  "t": "Get public access settings",
+  "pro": false
+ },
+ {
+  "g": "boards",
+  "m": "PUT",
+  "p": "/projects/{board_id}/toggle-public-access",
+  "t": "Enable or disable public access",
+  "pro": false
+ },
+ {
+  "g": "cloud-storage",
+  "m": "GET",
+  "p": "/admin/storage-settings",
+  "t": "Get the storage configuration",
+  "pro": true
+ },
+ {
+  "g": "cloud-storage",
+  "m": "POST",
+  "p": "/admin/storage-settings",
+  "t": "Save the storage configuration",
+  "pro": true
+ },
+ {
+  "g": "comments",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/comments",
+  "t": "List comments of a task",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/comments",
+  "t": "Create a comment or reply",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/comments/{comment_id}",
+  "t": "Update a comment",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/reply/{reply_id}",
+  "t": "Update a reply",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/comments/{comment_id}",
+  "t": "Delete a comment and its replies",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/reply/{reply_id}",
+  "t": "Delete a reply",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/comments/{comment_id}/privacy",
+  "t": "Toggle comment privacy",
+  "pro": false
+ },
+ {
+  "g": "comments",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/comment-image-upload",
+  "t": "Upload an image for a comment",
+  "pro": false
+ },
+ {
+  "g": "custom-fields",
+  "m": "GET",
+  "p": "/projects/{board_id}/custom-fields",
+  "t": "List board custom fields",
+  "pro": true
+ },
+ {
+  "g": "custom-fields",
+  "m": "POST",
+  "p": "/projects/{board_id}/custom-field",
+  "t": "Create a custom field",
+  "pro": true
+ },
+ {
+  "g": "custom-fields",
+  "m": "PUT",
+  "p": "/projects/{board_id}/custom-field/{custom_field_id}",
+  "t": "Update a custom field",
+  "pro": true
+ },
+ {
+  "g": "custom-fields",
+  "m": "PUT",
+  "p": "/projects/{board_id}/custom-field/{custom_field_id}/update-position",
+  "t": "Move a custom field",
+  "pro": true
+ },
+ {
+  "g": "custom-fields",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/custom-field/{custom_field_id}",
+  "t": "Delete a custom field",
+  "pro": true
+ },
+ {
+  "g": "custom-fields",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/custom-fields",
+  "t": "Get a task's custom field values",
+  "pro": true
+ },
+ {
+  "g": "custom-fields",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/custom-fields",
+  "t": "Save a task's custom field value",
+  "pro": true
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/tasks/top-in-boards",
+  "t": "Dashboard task lists and counts for the current user",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/tasks/crm-associated-tasks/{associated_id}",
+  "t": "Tasks linked to a FluentCRM contact",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/tasks/stage/{task_id}",
+  "t": "Stage of a task",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/tasks/boards-by-type/{type}",
+  "t": "Boards of one type",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/tasks/task-tabs/config",
+  "t": "Dashboard task tab configuration",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "POST",
+  "p": "/tasks/task-tabs/config",
+  "t": "Save task tab configuration",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/global-search",
+  "t": "Search tasks and boards",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/ajax-options",
+  "t": "Options for selector inputs",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/get-dashboard-view-settings",
+  "t": "Card/list/table view preferences",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "PUT",
+  "p": "/update-dashboard-view-settings",
+  "t": "Save view preferences",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/contacts/{board_id}",
+  "t": "FluentCRM contacts linked to a board's tasks",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/options/members",
+  "t": "Board members for pickers",
+  "pro": false
+ },
+ {
+  "g": "dashboard",
+  "m": "GET",
+  "p": "/options/projects",
+  "t": "Boards for pickers",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "GET",
+  "p": "/admin/folders",
+  "t": "List folders",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "POST",
+  "p": "/admin/folders",
+  "t": "Create a folder",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "GET",
+  "p": "/admin/folders/{folder_id}",
+  "t": "Get a folder",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "PUT",
+  "p": "/admin/folders/{folder_id}",
+  "t": "Rename a folder",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "DELETE",
+  "p": "/admin/folders/{folder_id}",
+  "t": "Delete a folder",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "POST",
+  "p": "/admin/folders/{folder_id}/add-board",
+  "t": "Move boards into a folder",
+  "pro": false
+ },
+ {
+  "g": "folders",
+  "m": "POST",
+  "p": "/admin/folders/{folder_id}/remove-board",
+  "t": "Remove a board from a folder",
+  "pro": false
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/fluent-boards-import/import-file",
+  "t": "Import a FluentBoards JSON file in one request",
+  "pro": false
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/fluent-boards-import/upload-json-chunk",
+  "t": "Upload one chunk of a large JSON file",
+  "pro": false
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/fluent-boards-import/process-json-import",
+  "t": "Create the board and import tasks page by page",
+  "pro": false
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/import-file",
+  "t": "Import a FluentBoards, Trello or Asana JSON file",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/upload-json-chunk",
+  "t": "Upload one chunk of a JSON file",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/process-json-import",
+  "t": "Process a chunked JSON upload",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/trello-boards",
+  "t": "List Trello boards for an API key and token",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/import-trello-board",
+  "t": "Start a background Trello import",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/trello-import-status",
+  "t": "Poll a Trello import",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/asana-workspaces",
+  "t": "List Asana workspaces",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/asana-projects",
+  "t": "List projects in an Asana workspace",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/import-asana-project",
+  "t": "Import an Asana project through the API",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/csv-upload",
+  "t": "Upload a CSV and get a column map",
+  "pro": true
+ },
+ {
+  "g": "import-export",
+  "m": "POST",
+  "p": "/import-csv",
+  "t": "Import CSV rows page by page",
+  "pro": true
+ },
+ {
+  "g": "labels",
+  "m": "GET",
+  "p": "/projects/{board_id}/labels",
+  "t": "List board labels",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "POST",
+  "p": "/projects/{board_id}/labels",
+  "t": "Create a label",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "PUT",
+  "p": "/projects/{board_id}/labels/{label_id}",
+  "t": "Update a label",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/labels/{label_id}",
+  "t": "Delete a label",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "GET",
+  "p": "/projects/{board_id}/labels/used-in-tasks",
+  "t": "List labels used by at least one task",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/labels",
+  "t": "List a task's labels",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "POST",
+  "p": "/projects/{board_id}/labels/task",
+  "t": "Add a label to a task",
+  "pro": false
+ },
+ {
+  "g": "labels",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/labels/{label_id}",
+  "t": "Remove a label from a task",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "GET",
+  "p": "/notifications",
+  "t": "List notifications",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "GET",
+  "p": "/notifications/unread",
+  "t": "List unread notifications",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "GET",
+  "p": "/notifications/unread-count",
+  "t": "Count unread notifications",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "PUT",
+  "p": "/notifications/read",
+  "t": "Mark one or all notifications as read",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "GET",
+  "p": "/get-global-notification-settings",
+  "t": "Get global notification preferences",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "POST",
+  "p": "/update-global-notification-settings",
+  "t": "Update global notification preferences",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "GET",
+  "p": "/projects/{board_id}/notification-settings",
+  "t": "Get board notification preferences",
+  "pro": false
+ },
+ {
+  "g": "notifications",
+  "m": "PUT",
+  "p": "/projects/{board_id}/update-notification-settings",
+  "t": "Update board notification preferences",
+  "pro": false
+ },
+ {
+  "g": "permissions",
+  "m": "GET",
+  "p": "/managers",
+  "t": "List FluentBoards users and all boards",
+  "pro": true
+ },
+ {
+  "g": "permissions",
+  "m": "POST",
+  "p": "/managers/add-admins",
+  "t": "Make users FluentBoards admins",
+  "pro": true
+ },
+ {
+  "g": "permissions",
+  "m": "POST",
+  "p": "/managers/remove-admins",
+  "t": "Revoke FluentBoards admin access",
+  "pro": true
+ },
+ {
+  "g": "permissions",
+  "m": "POST",
+  "p": "/managers/add-users-to-boards",
+  "t": "Add users to several boards",
+  "pro": true
+ },
+ {
+  "g": "permissions",
+  "m": "POST",
+  "p": "/managers/roles/{user_id}",
+  "t": "Sync one user's board roles",
+  "pro": true
+ },
+ {
+  "g": "permissions",
+  "m": "DELETE",
+  "p": "/managers/roles/{user_id}",
+  "t": "Remove a user from all boards",
+  "pro": true
+ },
+ {
+  "g": "permissions",
+  "m": "POST",
+  "p": "/managers",
+  "t": "Add a user to several boards (broken, see below)",
+  "pro": true
+ },
+ {
+  "g": "public-boards",
+  "m": "GET",
+  "p": "/public/boards/{board_id}",
+  "t": "Get the public board",
+  "pro": false
+ },
+ {
+  "g": "public-boards",
+  "m": "GET",
+  "p": "/public/boards/{board_id}/tasks",
+  "t": "List all public board tasks",
+  "pro": false
+ },
+ {
+  "g": "public-boards",
+  "m": "GET",
+  "p": "/public/boards/{board_id}/tasks/by-stage",
+  "t": "List the first 20 tasks of each stage",
+  "pro": false
+ },
+ {
+  "g": "public-boards",
+  "m": "GET",
+  "p": "/public/boards/{board_id}/tasks/stage-page",
+  "t": "Page through one stage's tasks",
+  "pro": false
+ },
+ {
+  "g": "reports",
+  "m": "GET",
+  "p": "/reports/overview",
+  "t": "Task totals, priority, completion, due dates, workload",
+  "pro": false
+ },
+ {
+  "g": "reports",
+  "m": "GET",
+  "p": "/reports/tasks",
+  "t": "Tasks by stage, assignee and label; recently completed",
+  "pro": false
+ },
+ {
+  "g": "reports",
+  "m": "GET",
+  "p": "/reports/activity",
+  "t": "Activity counts by type and user; recent activity",
+  "pro": false
+ },
+ {
+  "g": "reports",
+  "m": "GET",
+  "p": "/reports/roadmap",
+  "t": "Roadmap idea statistics",
+  "pro": true
+ },
+ {
+  "g": "reports",
+  "m": "GET",
+  "p": "/reports/timesheet",
+  "t": "Committed time entries grouped by task",
+  "pro": true
+ },
+ {
+  "g": "roadmaps",
+  "m": "GET",
+  "p": "/roadmaps/{board_id}/stages/{stage_id}/ideas",
+  "t": "List ideas in a stage",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/roadmaps/{board_id}/ideas",
+  "t": "Submit an idea",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "GET",
+  "p": "/roadmaps/{board_id}/ideas/{task_id}",
+  "t": "Get an idea with its public comments",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/roadmaps/vote-idea/{idea_id}",
+  "t": "Toggle an upvote",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/roadmaps/{board_id}/ideas/{idea_id}/comments",
+  "t": "Comment on an idea",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/roadmaps/idea/comments/{comment_id}/replies",
+  "t": "Reply to a comment",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "DELETE",
+  "p": "/roadmaps/idea/comments/{comment_id}",
+  "t": "Delete a comment",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "GET",
+  "p": "/roadmaps/{board_id}/day-wise-ideas",
+  "t": "Ideas created per day",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "GET",
+  "p": "/roadmaps/{board_id}/popular-ideas",
+  "t": "Ideas with popularity counts",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/roadmaps/{board_id}/idea/{idea_id}/change-stage",
+  "t": "Move an idea to another stage",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "GET",
+  "p": "/admin/roadmap/settings",
+  "t": "Get roadmap settings",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/admin/roadmap/settings",
+  "t": "Update roadmap settings",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "GET",
+  "p": "/admin/roadmap/page-settings",
+  "t": "Get roadmap-to-page mapping",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "roadmaps",
+  "m": "POST",
+  "p": "/admin/roadmap/page-settings",
+  "t": "Update roadmap-to-page mapping",
+  "pro": false,
+  "addon": "Fluent Roadmap"
+ },
+ {
+  "g": "stages",
+  "m": "POST",
+  "p": "/projects/{board_id}/stage-create",
+  "t": "Create a stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/update-stage-property/{stage_id}",
+  "t": "Update one stage property",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/update-stage/{stage_id}",
+  "t": "Update title and cover (deprecated)",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/archive-stage/{stage_id}",
+  "t": "Archive a stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/restore-stage/{stage_id}",
+  "t": "Restore an archived stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "GET",
+  "p": "/projects/{board_id}/archived-stages",
+  "t": "List archived stages",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/re-position-stages",
+  "t": "Reorder all stages",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/drag-stage",
+  "t": "Move one stage to a new position",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage-view/{stage_id}",
+  "t": "Toggle stage public/private",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage-move-all-task",
+  "t": "Move all tasks to another stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage/{stage_id}/archive-all-task",
+  "t": "Archive all tasks in a stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage/{stage_id}/sort-task",
+  "t": "Sort tasks in a stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "GET",
+  "p": "/projects/{board_id}/stage-task-available-positions/{stage_id}",
+  "t": "Get drop positions in a stage",
+  "pro": false
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage/{stage_id}/default-assignees",
+  "t": "Set default assignees",
+  "pro": true
+ },
+ {
+  "g": "stages",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage/{stage_id}/default-watchers",
+  "t": "Set default watchers",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/subtasks",
+  "t": "List subtasks grouped by subtask group",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/subtasks",
+  "t": "Create a subtask",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/subtasks/bulk",
+  "t": "Create several subtasks at once",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/subtask-group",
+  "t": "Create a subtask group",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/subtask-group",
+  "t": "Rename a subtask group",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/subtask-group",
+  "t": "Delete a subtask group and its subtasks",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/delete-subtask",
+  "t": "Delete a subtask",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/move-subtask",
+  "t": "Move subtasks to another group",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/update-subtask-position/{subtask_id}",
+  "t": "Reorder a subtask",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/convert-to-subtask",
+  "t": "Convert a task into a subtask",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/move-to-board",
+  "t": "Convert a subtask back into a task",
+  "pro": true
+ },
+ {
+  "g": "subtasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/clone-subtask",
+  "t": "Clone a subtask",
+  "pro": true
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks",
+  "t": "List all tasks of a board",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/by-stage",
+  "t": "First page of tasks for every stage",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/stage-page",
+  "t": "Cursor-paginated tasks of one stage",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/filtered",
+  "t": "Filtered board tasks",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/table",
+  "t": "Paginated, sortable table view",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/archived-tasks",
+  "t": "List archived tasks",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/archived",
+  "t": "List archived tasks (alias)",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}",
+  "t": "Get a single task",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks",
+  "t": "Create a task",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/create-task-from-image",
+  "t": "Create a task from an uploaded image",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}",
+  "t": "Update one task property",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/dates",
+  "t": "Update start/due/reminder dates",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/move-task",
+  "t": "Move a task to a stage, position or board",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/move-to-next-stage",
+  "t": "Move a task to the next stage",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/pin",
+  "t": "Pin or unpin a task",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/clone-task",
+  "t": "Clone a task",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/assign-yourself",
+  "t": "Toggle yourself as assignee",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/detach-yourself",
+  "t": "Toggle yourself as assignee",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/bulk-actions",
+  "t": "Run a bulk action on tasks",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "PUT",
+  "p": "/projects/{board_id}/bulk-restore-tasks",
+  "t": "Restore archived tasks in bulk",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/bulk-delete-tasks",
+  "t": "Delete tasks in bulk",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}",
+  "t": "Delete a task",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/task-cover-image-upload",
+  "t": "Upload a cover image",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/remove-task-cover",
+  "t": "Remove the cover",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/update-cover-photo/{task_id}",
+  "t": "Set the task logo (`settings.logo`)",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/status-update/{task_id}",
+  "t": "Set `settings.integration_type`",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/wp-editor-media-file-upload",
+  "t": "Upload a file for the description editor",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/support-ticket",
+  "t": "Unlink a Fluent Support ticket",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/activities",
+  "t": "Task activity log",
+  "pro": false
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/dependencies",
+  "t": "All dependencies of a board",
+  "pro": true
+ },
+ {
+  "g": "tasks",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/dependencies",
+  "t": "Predecessors and successors of a task",
+  "pro": true
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/dependencies",
+  "t": "Add a dependency",
+  "pro": true
+ },
+ {
+  "g": "tasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/dependencies/{related_task_id}",
+  "t": "Remove a dependency",
+  "pro": true
+ },
+ {
+  "g": "tasks",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/create-repeat-task",
+  "t": "Create or update a recurring rule",
+  "pro": true
+ },
+ {
+  "g": "tasks",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/remove-repeat-task",
+  "t": "Stop a recurring task",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/templates",
+  "t": "List default and user board templates",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/templates/default",
+  "t": "List default board templates",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/templates/user",
+  "t": "List user board templates",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/templates/preview",
+  "t": "Preview one board template",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "POST",
+  "p": "/templates/create-from",
+  "t": "Create a board from a template",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/templates/task-creation-status",
+  "t": "Check async task copy progress",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "PUT",
+  "p": "/projects/{board_id}/make-template",
+  "t": "Mark a board as a template",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "PUT",
+  "p": "/projects/{board_id}/update-template-settings",
+  "t": "Update template description and category",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "PUT",
+  "p": "/projects/{board_id}/convert-to-board",
+  "t": "Turn a template back into a board",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/projects/template-stages",
+  "t": "List template stages",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "PUT",
+  "p": "/projects/{board_id}/stage/{stage_id}/update-stage-template",
+  "t": "Toggle a stage's template flag",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "POST",
+  "p": "/projects/{board_id}/import-from-board",
+  "t": "Import stages from another board",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "GET",
+  "p": "/projects/get-template-tasks",
+  "t": "List template tasks",
+  "pro": true
+ },
+ {
+  "g": "templates",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/task-create-from-template",
+  "t": "Create a task from a template task",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "GET",
+  "p": "/projects/{board_id}/tasks/{task_id}/time-tracks",
+  "t": "List a task's time logs and estimate",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/time-tracks",
+  "t": "Log time manually",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "POST",
+  "p": "/projects/{board_id}/tasks/{task_id}/time-tracks/estimated-time",
+  "t": "Set the task's time estimate",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "PUT",
+  "p": "/projects/{board_id}/tasks/{task_id}/time-tracks/commit/{track_id}",
+  "t": "Update a time log",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/tasks/{task_id}/time-tracks/{track_id}",
+  "t": "Delete a time log",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "GET",
+  "p": "/projects/timesheet/by-tasks",
+  "t": "Timesheet grouped by task",
+  "pro": true
+ },
+ {
+  "g": "time-tracking",
+  "m": "GET",
+  "p": "/projects/timesheet/by-users",
+  "t": "Timesheet grouped by user",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/projects/{board_id}/users",
+  "t": "List board members",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/add-members",
+  "t": "Add a user to a board",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/user/{user_id}/remove",
+  "t": "Remove a user from a board",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/projects/{board_id}/assignees",
+  "t": "List board members who are task assignees",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/user/{user_id}/make-manager",
+  "t": "Make a member a board manager",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/user/{user_id}/remove-manager",
+  "t": "Remove the manager role",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/user/{user_id}/make-member",
+  "t": "Set role to member",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/user/{user_id}/make-viewer",
+  "t": "Set role to viewer",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/projects/{board_id}/send-invitation",
+  "t": "Invite an email address to a board",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/projects/{board_id}/all-invitations",
+  "t": "List pending invitations",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "DELETE",
+  "p": "/projects/{board_id}/invitation/{invitation_id}",
+  "t": "Delete an invitation",
+  "pro": true
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member/{id}",
+  "t": "Get a member profile",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member/{id}/projects",
+  "t": "Boards the member belongs to",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member/{id}/tasks",
+  "t": "Member's tasks, by tab",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member/{id}/task-counts",
+  "t": "Task counts per tab",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member/{id}/activities",
+  "t": "Activities created by the member",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member/{id}/stats",
+  "t": "Profile stat tiles",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/member/{id}/display-name",
+  "t": "Update your own display name",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "POST",
+  "p": "/member/{id}/photo",
+  "t": "Upload your own profile photo",
+  "pro": false
+ },
+ {
+  "g": "users",
+  "m": "GET",
+  "p": "/member-associated-users/{id}",
+  "t": "Users who share boards with a member",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "GET",
+  "p": "/webhooks",
+  "t": "List incoming webhooks",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "POST",
+  "p": "/webhooks",
+  "t": "Create an incoming webhook",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "PUT",
+  "p": "/webhooks/{id}",
+  "t": "Rename an incoming webhook",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "DELETE",
+  "p": "/webhooks/{id}",
+  "t": "Delete an incoming webhook",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "GET",
+  "p": "/outgoing-webhooks",
+  "t": "List outgoing webhooks",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "POST",
+  "p": "/outgoing-webhooks",
+  "t": "Create an outgoing webhook",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "PUT",
+  "p": "/outgoing-webhooks/{id}",
+  "t": "Update an outgoing webhook",
+  "pro": false
+ },
+ {
+  "g": "webhooks",
+  "m": "DELETE",
+  "p": "/outgoing-webhooks/{id}",
+  "t": "Delete an outgoing webhook",
+  "pro": false
+ }
+]

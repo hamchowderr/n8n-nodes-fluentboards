@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "fluentboards",
+  "project_id": "58664d1a-3827-48da-95e3-5dd52a2ed5fa"
+}
