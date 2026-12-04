@@ -259,6 +259,6 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## 📜 License
 
-**MIT.** Copyright © 2026 Otaku Solutions.
+**[MIT](LICENSE).** Copyright © 2026 Otaku Solutions.
 
 Questions: **hello@otakusolutions.io**.
