@@ -2,6 +2,7 @@ import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from '
 import { listSearch, loadOptions } from './listSearch';
 import { boardFields, boardOperations } from './resources/board';
 import { stageFields, stageOperations } from './resources/stage';
+import { taskFields, taskOperations } from './resources/task';
 
 export class Fluentboards implements INodeType {
 	description: INodeTypeDescription = {
@@ -14,7 +15,7 @@ export class Fluentboards implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage boards and stages in FluentBoards',
+		description: 'Manage boards, stages and tasks in FluentBoards',
 		defaults: {
 			name: 'FluentBoards',
 		},
@@ -40,13 +41,16 @@ export class Fluentboards implements INodeType {
 				options: [
 					{ name: 'Board', value: 'board' },
 					{ name: 'Stage', value: 'stage' },
+					{ name: 'Task', value: 'task' },
 				],
-				default: 'board',
+				default: 'task',
 			},
 			boardOperations,
 			...boardFields,
 			stageOperations,
 			...stageFields,
+			taskOperations,
+			...taskFields,
 		],
 	};
 
