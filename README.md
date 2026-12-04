@@ -1,24 +1,134 @@
-# n8n-nodes-fluentboards
+<div align="center">
 
-This is an n8n community node. It lets you use [FluentBoards](https://fluentboards.com/) in your n8n workflows.
+# 📋 n8n-nodes-fluentboards
 
-FluentBoards is a self-hosted project management plugin for WordPress, with boards, stages (columns) and tasks. This node talks to its REST API on your own WordPress site. It is a community node, not made by WPManageNinja.
+### Your WordPress project boards, wired into every workflow.
 
-[n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/sustainable-use-license/) workflow automation platform.
+**An [n8n](https://n8n.io/) community node for [FluentBoards](https://fluentboards.com/), the self-hosted project management plugin for WordPress.** Create and move tasks, manage boards, stages, labels and comments, and start workflows when something changes on a board, all through the FluentBoards REST API on your own site. It also works as a tool for n8n AI agents.
 
-[Installation](#installation)
-[Operations](#operations)
-[Credentials](#credentials)
-[Compatibility](#compatibility)
-[Usage](#usage)
-[Resources](#resources)
-[Version history](#version-history)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](#-license)
+[![Status: beta](https://img.shields.io/badge/status-beta-orange)]()
+[![n8n: 2.46.1+](https://img.shields.io/badge/n8n-2.46.1%2B-EA4B71?logo=n8n&logoColor=white)](#-compatibility)
+[![FluentBoards: v2 API](https://img.shields.io/badge/FluentBoards-v2%20API-6C5CE7)](https://developers.fluentboards.com/rest-api/)
+[![Works on free FluentBoards](https://img.shields.io/badge/works%20on-free%20FluentBoards-2ea44f)](#-operations)
+[![AI agent tool](https://img.shields.io/badge/AI%20agent-tool%20ready-111)](#-what-it-does)
 
-## Installation
+</div>
+
+---
+
+> **A community node.** It isn't made by WPManageNinja, the makers of FluentBoards. It talks to your own WordPress site; no data goes anywhere else.
+
+## ⚡ What it does
+
+Tell your workflow what should happen on a board:
+
+> _"When a form is submitted, open a task in To Do."_ · _"When a task moves to Done, post in Slack."_ · _"Every Monday, list overdue urgent tasks and email the owners."_
+
+- **Two nodes in one package.** The **FluentBoards** action node works with boards, stages, tasks, labels and comments. The **FluentBoards Trigger** starts a workflow when tasks, comments or stages change.
+- **Pick, don't paste.** Boards, stages, tasks and labels come from searchable lists. Stage, task and label lists follow the board you picked. Any of them can also be set by ID or from an expression.
+- **Clean output.** Board, task and comment results are simplified to the fields you'll actually use. Turn off **Simplify** for the full record.
+- **Every list, all of it.** Get Many follows FluentBoards' pagination, or stops at your **Limit**.
+- **Errors that say what to fix.** A wrong password, a missing record, a field FluentBoards rejected, or a Pro-only feature each get a plain message naming the parameter.
+- **AI agent ready.** The action node is marked `usableAsTool`, so an n8n AI Agent can call it.
+
+---
+
+## 💬 What a run looks like
+
+<details>
+<summary><b>"Create a task from a form, then comment on it"</b>, click to expand</summary>
+
+**Workflow:** Form Trigger → **FluentBoards** (Task > Create) → **FluentBoards** (Comment > Create)
+
+**Task > Create**, with Board `Website Launch`, Stage `To Do`, Title from the form, Priority `high`, Due Date `2026-12-31T17:00`:
+
+```json
+{
+  "id": 42,
+  "title": "Fix the pricing page typo",
+  "board_id": 5,
+  "stage_id": 14,
+  "status": "open",
+  "priority": "high",
+  "due_at": "2026-12-31 17:00:00",
+  "started_at": null,
+  "crm_contact_id": null,
+  "created_at": "2026-12-04T09:15:02+00:00"
+}
+```
+
+**Comment > Create**, with Board `Website Launch`, Task by ID `{{ $json.id }}`, Comment `Logged from the contact form.`:
+
+```json
+{
+  "id": 7,
+  "task_id": 42,
+  "board_id": 5,
+  "parent_id": null,
+  "type": "comment",
+  "description": "Logged from the contact form.",
+  "author_name": "n8n bot",
+  "created_at": "2026-12-04T09:15:03+00:00"
+}
+```
+
+</details>
+
+> Illustrative. The real fields depend on your board and on **Simplify**.
+
+---
+
+## 🎯 Why this node?
+
+- **🆓 Works on the free plugin.** Every action operation runs on free FluentBoards. Only the trigger's deliveries need FluentBoards Pro.
+- **🏠 Your site, your data.** Requests go straight from n8n to your WordPress site with an application password. Nothing sits in between.
+- **🧩 Handles the API's quirks for you.** FluentBoards takes one change per update request, nests some bodies and not others, and needs a title on every board update. The node deals with all of that, so **Update** just changes the fields you set.
+- **🔐 Safe webhooks.** The trigger registers its own webhook with a fresh secret and drops any request that doesn't carry it.
+- **🧪 Tested against the real thing.** Unit tests for every operation, plus live runs against a FluentBoards 2.4.0 site through n8n's own request engine.
+- **🛠️ Odd hosts covered.** Plain-permalink sites and hosts that block PUT and DELETE both work, with one setting each.
+
+---
+
+## 🧠 How it works
+
+```
+            n8n workflow
+                 │
+                 ▼
+   ┌──────────────────────────────┐
+   │      FluentBoards node       │   resource + operation,
+   │ (declarative routing + hooks)│   pickers, Simplify
+   └──────────────┬───────────────┘
+                  │  FluentBoards API credential
+                  │  (WordPress user + application password)
+                  ▼
+   ┌──────────────────────────────┐
+   │  {site}/wp-json/             │   or /?rest_route=…
+   │      fluent-boards/v2/…      │   on plain permalinks
+   └──────────────┬───────────────┘
+                  ▼
+        FluentBoards on WordPress
+                  │
+                  │ outgoing webhook + secret header (Pro)
+                  ▼
+   ┌──────────────────────────────┐
+   │   FluentBoards Trigger node  │   checks the secret,
+   │                              │   starts the workflow
+   └──────────────────────────────┘
+```
+
+The action node builds each request from your parameters, sends it with the credential's Basic auth, and turns FluentBoards' answer into one n8n item per record. Updates that touch several fields become one request per field, as FluentBoards requires. On activation the trigger registers an outgoing webhook on your site for the boards and events you chose. On deactivation it removes it.
+
+---
+
+## 📦 Installation
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. The package name is `n8n-nodes-fluentboards`.
 
-## Operations
+---
+
+## 🔧 Operations
 
 **FluentBoards node**
 
@@ -48,7 +158,9 @@ When you activate the workflow, the trigger registers an outgoing webhook on you
 
 Each run receives FluentBoards' payload: `event` (for example `task_created`), a `message` and `data` (the task or stage).
 
-## Credentials
+---
+
+## 🔑 Credentials
 
 You need a WordPress user and an application password for that user. The node can reach only the boards that user belongs to, unless the user is a WordPress or FluentBoards admin. Board viewers can only read. The trigger needs a WordPress or FluentBoards admin, because webhooks are a site setting.
 
@@ -70,13 +182,18 @@ If the test fails with a 401 on Apache although the password is right, the serve
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 ```
 
-## Compatibility
+---
+
+## ✅ Compatibility
 
 - n8n 2.46.1 or later.
-- Built against the FluentBoards v2 REST API as documented on developers.fluentboards.com (December 2026). The trigger's deliveries need FluentBoards Pro.
+- Built against the FluentBoards v2 REST API as documented on developers.fluentboards.com (December 2026), and checked live against FluentBoards 2.4.0 (free).
+- The trigger's deliveries need FluentBoards Pro.
 - Tested with n8n-workflow 3.4.1.
 
-## Usage
+---
+
+## 🧭 Usage
 
 - **Task > Update** changes only the fields you set. FluentBoards takes one change per request, so the node sends one request per field and returns the task after the last one. Changing the due date reopens a completed task (FluentBoards' rule).
 - **Task > Move** moves a task to another stage, and optionally to another board (enter that board's stage by ID).
@@ -90,12 +207,58 @@ Example: create a task when a form is submitted, then post a comment on it.
 2. **FluentBoards** > Task > Create: pick the board and stage, map the title and description from the form.
 3. **FluentBoards** > Comment > Create: Board as in step 2, Task by ID `{{ $json.id }}`, your comment text.
 
-## Resources
+---
+
+## ❓ FAQ
+
+- **Do I need FluentBoards Pro?** Not for the action node: every operation works on the free plugin. The trigger needs Pro, because FluentBoards only sends webhooks when Pro is active.
+- **Which WordPress user should I use?** One that belongs to the boards you want to automate. WordPress and FluentBoards admins reach every board. The trigger needs an admin, because webhooks are a site setting.
+- **Why does Update send several requests?** FluentBoards accepts one changed field per task or stage update. The node sends one request per field you set and returns the record after the last one.
+- **Can I use it with an AI agent?** Yes. Add the FluentBoards node as a tool on an n8n AI Agent.
+- **Does it work on n8n Cloud?** It's built to n8n's verified community node rules, with no runtime dependencies. Verification hasn't been submitted yet.
+- **My site uses plain permalinks / blocks DELETE.** Set **URL Style** to **Plain Permalinks**, or turn on **Send PUT, PATCH and DELETE as POST**, in the credential.
+
+---
+
+## 🗺️ Roadmap
+
+- 🧪 **Trigger tested on a Pro site**, then submitted for n8n verification.
+- ✅ **More task tools**: subtasks, checklists, attachments, assignee and watcher changes.
+- 👥 **Board members and folders.**
+- 🧾 **Pro features**: custom fields, time tracking, task dependencies and reports, each marked "Requires FluentBoards Pro".
+
+---
+
+## 📚 Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [FluentBoards REST API](https://developers.fluentboards.com/rest-api/)
 - [WordPress application passwords](https://make.wordpress.org/core/2020/11/05/application-passwords-integration-guide/)
 
-## Version history
+---
+
+## 🤝 Contributing
+
+Developer notes live in [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) and `.claude/rules/`. The API contract and every documented endpoint are in [`docs/research/`](docs/research/), and the n8n requirement list with its status is in [`docs/n8n-node-checklist.md`](docs/n8n-node-checklist.md). **The README is for using the node; those files are for working on it.**
+
+Run `npm run build`, `npm run lint` and `npm test` before a pull request; CI runs the same, plus a check that every built file loads. Issues are tracked with **bd (beads)**: `bd ready` to find work.
+
+## 🕘 Version history
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## 🙏 Acknowledgments
+
+- **[FluentBoards](https://fluentboards.com/)** by WPManageNinja, for the plugin and its documented REST API.
+- **[n8n](https://n8n.io/)**, for the workflow platform and the `@n8n/node-cli` toolkit this package is built with.
+- **[WordPress](https://wordpress.org/)**, for application passwords.
+
+---
+
+## 📜 License
+
+**MIT.** Copyright © 2026 Otaku Solutions.
+
+Questions: **hello@otakusolutions.io**.
