@@ -9,7 +9,7 @@ import {
 	getManyFields,
 	keepCurrentValue,
 	operationRouting,
-	simplifyField,
+	outputFields,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['board'], operation });
@@ -125,6 +125,7 @@ export const boardFields: INodeProperties[] = [
 	{
 		displayName: 'Title',
 		name: 'title',
+		description: 'Name of the new board',
 		type: 'string',
 		required: true,
 		default: '',
@@ -152,6 +153,7 @@ export const boardFields: INodeProperties[] = [
 			{
 				displayName: 'Description',
 				name: 'description',
+				description: 'What the board is for',
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
@@ -203,6 +205,7 @@ export const boardFields: INodeProperties[] = [
 			{
 				displayName: 'Description',
 				name: 'description',
+				description: 'New description for the board',
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
@@ -212,6 +215,7 @@ export const boardFields: INodeProperties[] = [
 			{
 				displayName: 'Title',
 				name: 'title',
+				description: 'New title for the board',
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. Website Launch',
@@ -248,6 +252,7 @@ export const boardFields: INodeProperties[] = [
 			{
 				displayName: 'Show',
 				name: 'option',
+				description: 'Which boards to list: active (default), archived or pinned',
 				type: 'options',
 				options: [
 					{ name: 'Active Boards', value: 'active' },
@@ -259,5 +264,5 @@ export const boardFields: INodeProperties[] = [
 			},
 		],
 	},
-	simplifyField(show(['archive', 'create', 'get', 'getAll', 'restore', 'update'])),
+	...outputFields(show(['archive', 'create', 'get', 'getAll', 'restore', 'update'])),
 ];

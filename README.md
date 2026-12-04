@@ -27,10 +27,10 @@ Tell your workflow what should happen on a board:
 
 - **Two nodes in one package.** The **FluentBoards** action node works with boards, stages, tasks, labels and comments. The **FluentBoards Trigger** starts a workflow when tasks, comments or stages change.
 - **Pick, don't paste.** Boards, stages, tasks and labels come from searchable lists. Stage, task and label lists follow the board you picked. Any of them can also be set by ID or from an expression.
-- **Clean output.** Board, task and comment results are simplified to the fields you'll actually use. Turn off **Simplify** for the full record.
+- **Lean output.** Every record comes back trimmed to the 10 or fewer fields you'll actually use. Set **Output** to **Raw** for the full record, or to **Selected Fields** to list your own (the ID always comes along).
 - **Every list, all of it.** Get Many follows FluentBoards' pagination, or stops at your **Limit**.
 - **Errors that say what to fix.** A wrong password, a missing record, a field FluentBoards rejected, or a Pro-only feature each get a plain message naming the parameter.
-- **AI agent ready.** The action node is marked `usableAsTool`, so an n8n AI Agent can call it.
+- **AI agent ready.** The action node is marked `usableAsTool`, so an n8n AI Agent can call it. Every operation and parameter has a description a model can act on, and the lean default output keeps the agent's context small.
 
 ---
 
@@ -75,7 +75,7 @@ Tell your workflow what should happen on a board:
 
 </details>
 
-> Illustrative. The real fields depend on your board and on **Simplify**.
+> Illustrative. The real fields depend on your board and on **Output**.
 
 ---
 
@@ -98,7 +98,7 @@ Tell your workflow what should happen on a board:
                  ▼
    ┌──────────────────────────────┐
    │      FluentBoards node       │   resource + operation,
-   │ (declarative routing + hooks)│   pickers, Simplify
+   │ (declarative routing + hooks)│   pickers, Output
    └──────────────┬───────────────┘
                   │  FluentBoards API credential
                   │  (WordPress user + application password)
@@ -140,7 +140,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 | Label | Add to Task, Create, Delete, Get Many, Remove From Task, Update |
 | Comment | Create, Delete, Get Many, Update |
 
-Boards, stages, tasks and labels can be picked from a searchable list or entered by ID. Stage, task and label lists show the board chosen in **Board**. Board, task and comment results are simplified by default; turn off **Simplify** for the full record.
+Boards, stages, tasks and labels can be picked from a searchable list or entered by ID. Stage, task and label lists show the board chosen in **Board**. Results come back simplified by default. Set **Output** to **Raw** for the full record, or **Selected Fields** for the fields you list.
 
 All of these work on the free FluentBoards plugin. The node can be used as a tool by n8n AI agents.
 

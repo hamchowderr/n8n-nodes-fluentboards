@@ -4,8 +4,8 @@ import type {
 	INodeExecutionData,
 	INodeProperties,
 } from 'n8n-workflow';
-import { boardLocator, stageLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, propertyUpdates } from '../../shared/routing';
+import { STAGE_SIMPLE_FIELDS, boardLocator, stageLocator } from '../../shared/descriptions';
+import { getManyFields, operationRouting, outputFields, propertyUpdates } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['stage'], operation });
 const STAGE_PATH = '/projects/{boardId}/update-stage-property/{stageId}';
@@ -40,6 +40,7 @@ export const stageOperations: INodeProperties = {
 				method: 'PUT',
 				path: '/projects/{boardId}/archive-stage/{stageId}',
 				rootProperty: 'updatedStage',
+				simplifyFields: STAGE_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -51,6 +52,7 @@ export const stageOperations: INodeProperties = {
 				method: 'POST',
 				path: '/projects/{boardId}/stage-create',
 				postReceive: [pickNewStage],
+				simplifyFields: STAGE_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -62,6 +64,7 @@ export const stageOperations: INodeProperties = {
 				method: 'GET',
 				path: '/projects/{boardId}',
 				rootProperty: 'board.stages',
+				simplifyFields: STAGE_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -73,6 +76,7 @@ export const stageOperations: INodeProperties = {
 				method: 'PUT',
 				path: '/projects/{boardId}/restore-stage/{stageId}',
 				rootProperty: 'updatedStage',
+				simplifyFields: STAGE_SIMPLE_FIELDS,
 			}),
 		},
 		{
@@ -84,6 +88,7 @@ export const stageOperations: INodeProperties = {
 				method: 'PUT',
 				path: STAGE_PATH,
 				rootProperty: 'stage',
+				simplifyFields: STAGE_SIMPLE_FIELDS,
 				preSend: [
 					propertyUpdates('updateFields', STAGE_PATH, {
 						backgroundColor: 'bg_color',
@@ -112,6 +117,7 @@ export const stageFields: INodeProperties[] = [
 	{
 		displayName: 'Title',
 		name: 'title',
+		description: 'Name of the new stage (column)',
 		type: 'string',
 		required: true,
 		default: '',
@@ -158,6 +164,7 @@ export const stageFields: INodeProperties[] = [
 			{
 				displayName: 'Background Color',
 				name: 'backgroundColor',
+				description: 'Background color of the stage header',
 				type: 'color',
 				default: '',
 			},
@@ -172,12 +179,14 @@ export const stageFields: INodeProperties[] = [
 			{
 				displayName: 'Text Color',
 				name: 'color',
+				description: 'Text color of the stage header',
 				type: 'color',
 				default: '',
 			},
 			{
 				displayName: 'Title',
 				name: 'title',
+				description: 'New name for the stage',
 				type: 'string',
 				default: '',
 				placeholder: 'e.g. In Review',
@@ -185,4 +194,5 @@ export const stageFields: INodeProperties[] = [
 		],
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
+	...outputFields(show(['archive', 'create', 'getAll', 'restore', 'update'])),
 ];
