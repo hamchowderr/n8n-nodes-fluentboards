@@ -131,3 +131,15 @@ export const STAGE_SIMPLE_FIELDS = [
 
 /** Fields kept by 'Output: Simplified' for labels. */
 export const LABEL_SIMPLE_FIELDS = ['id', 'board_id', 'title', 'color', 'bg_color', 'created_at'];
+
+/** Fields kept by 'Output: Simplified' for board members. */
+export const MEMBER_SIMPLE_FIELDS = [
+	'ID',
+	'display_name',
+	'user_login',
+	'email',
+	'role',
+	'is_super',
+	'is_wpadmin',
+	'photo',
+];

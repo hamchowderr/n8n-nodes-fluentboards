@@ -81,7 +81,7 @@ describe('AI agent readiness', () => {
 		(property.displayOptions?.show?.resource ?? []).includes(resource) &&
 		(property.displayOptions?.show?.operation ?? []).includes(operation);
 
-	const recordRows = rows.filter((row) => !/delete|removeFromTask/i.test(row.operation));
+	const recordRows = rows.filter((row) => !/delete|remove/i.test(row.operation));
 
 	it.each(recordRows.map((row) => [`${row.resource}.${row.operation}`, row] as const))(
 		'%s offers the Output option',
