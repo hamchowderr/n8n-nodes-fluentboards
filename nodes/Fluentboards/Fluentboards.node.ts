@@ -4,6 +4,7 @@ import { boardFields, boardOperations } from './resources/board';
 import { commentFields, commentOperations } from './resources/comment';
 import { labelFields, labelOperations } from './resources/label';
 import { memberFields, memberOperations } from './resources/member';
+import { reportFields, reportOperations } from './resources/report';
 import { stageFields, stageOperations } from './resources/stage';
 import { taskFields, taskOperations } from './resources/task';
 
@@ -18,7 +19,7 @@ export class Fluentboards implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage boards, stages, tasks, labels, comments and members in FluentBoards',
+		description: 'Manage boards, stages, tasks, labels, comments, members and reports in FluentBoards',
 		defaults: {
 			name: 'FluentBoards',
 		},
@@ -46,6 +47,7 @@ export class Fluentboards implements INodeType {
 					{ name: 'Comment', value: 'comment' },
 					{ name: 'Label', value: 'label' },
 					{ name: 'Member', value: 'member' },
+					{ name: 'Report', value: 'report' },
 					{ name: 'Stage', value: 'stage' },
 					{ name: 'Task', value: 'task' },
 				],
@@ -63,6 +65,8 @@ export class Fluentboards implements INodeType {
 			...commentFields,
 			memberOperations,
 			...memberFields,
+			reportOperations,
+			...reportFields,
 		],
 	};
 
