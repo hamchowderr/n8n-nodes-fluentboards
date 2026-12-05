@@ -3,8 +3,11 @@ import type {
 	IExecuteSingleFunctions,
 	IHttpRequestOptions,
 	INodeProperties,
+	PreSendAction,
 } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import {
+	ACTIVITY_SIMPLE_FIELDS,
 	TASK_SIMPLE_FIELDS,
 	boardLocator,
 	priorityOptions,
@@ -12,6 +15,7 @@ import {
 	taskLocator,
 } from '../../shared/descriptions';
 import {
+	addToBody,
 	dateParameter,
 	getManyFields,
 	idValue,
@@ -19,6 +23,7 @@ import {
 	propertyUpdates,
 	outputFields,
 } from '../../shared/routing';
+import { fluentApiRequest, getPath } from '../../shared/transport';
 
 const show = (operation: string[]) => ({ resource: ['task'], operation });
 const TASK_PATH = '/projects/{boardId}/tasks/{taskId}';
@@ -74,6 +79,94 @@ export async function taskMoveBody(
 	return { ...requestOptions, body };
 }
 
+/** preSend: the clone route needs every copy flag; Pro-only parts default to off. */
+export async function taskCloneBody(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const options = (this.getNodeParameter('cloneOptions', {}) as IDataObject) ?? {};
+	const flag = (name: string, fallback: boolean) =>
+		options[name] === undefined ? fallback : options[name] === true;
+	return {
+		...requestOptions,
+		body: {
+			title: this.getNodeParameter('title') as string,
+			stage_id: idValue(this, 'stageId'),
+			assignee: flag('copyAssignees', true),
+			label: flag('copyLabels', true),
+			comment: flag('copyComments', false),
+			subtask: flag('copySubtasks', false),
+			attachment: flag('copyAttachments', false),
+		},
+	};
+}
+
+/** Parses a comma-separated or array ID parameter into numbers. */
+function idList(context: IExecuteSingleFunctions, name: string, displayName: string): number[] {
+	const raw = context.getNodeParameter(name, []) as unknown;
+	const parts = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
+	const ids = parts.map((part) => String(part).trim()).filter((part) => part !== '');
+	const bad = ids.find((id) => !/^[0-9]+$/.test(id));
+	if (bad !== undefined || ids.length === 0) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`'${bad ?? ''}' in '${displayName}' isn't a valid ID [item ${context.getItemIndex()}]`,
+			{
+				description: `Enter one or more numeric IDs in '${displayName}', separated by commas.`,
+				itemIndex: context.getItemIndex(),
+			},
+		);
+	}
+	return ids.map(Number);
+}
+
+/**
+ * preSend factory for Add Assignees / Remove Assignees. FluentBoards' task
+ * update toggles each ID in `assignees`, so the task is read first (documented
+ * GET) and only the IDs that need to change are sent. When nothing needs to
+ * change, the request becomes that same GET, so the task is still returned.
+ */
+export function assigneeChange(add: boolean): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const wanted = idList(this, 'memberIds', 'Assignee Names or IDs');
+		const url = String(requestOptions.url);
+		const response = await fluentApiRequest.call(this, 'GET', url, {}, undefined, {
+			itemIndex: this.getItemIndex(),
+		});
+		const assignees = getPath(response, 'task.assignees');
+		const current = (Array.isArray(assignees) ? (assignees as IDataObject[]) : []).map((user) =>
+			Number(user.ID),
+		);
+		const toggle = wanted.filter((id) => (add ? !current.includes(id) : current.includes(id)));
+		if (toggle.length === 0) return { ...requestOptions, method: 'GET', body: undefined };
+		return { ...requestOptions, body: { property: 'assignees', value: toggle } };
+	};
+}
+
+/** preSend: builds the bulk action body from the chosen action's parameters. */
+export async function taskBulkBody(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const action = this.getNodeParameter('bulkAction') as string;
+	const body: IDataObject = { task_ids: idList(this, 'taskIds', 'Task IDs'), action };
+	if (action === 'move_tasks') {
+		body.target_stage_id = this.getNodeParameter('targetStageId') as number;
+		const targetBoard = this.getNodeParameter('targetBoardId', 0) as number;
+		if (targetBoard) body.target_board_id = targetBoard;
+	} else if (action === 'change_priority') {
+		body.priority = this.getNodeParameter('bulkPriority', '') as string;
+	} else if (action === 'assign_members') {
+		body.user_ids = idList(this, 'memberIds', 'Member Names or IDs');
+	} else if (action === 'add_labels') {
+		body.label_ids = idList(this, 'labelIds', 'Label Names or IDs');
+	}
+	return { ...requestOptions, body };
+}
+
 /** Converts an Update Fields value to what the task's `property` expects. */
 function taskValue(context: IExecuteSingleFunctions, property: string, value: unknown): unknown {
 	if (property in DATE_LABELS) return dateParameter(context, DATE_LABELS[property], value);
@@ -88,6 +181,44 @@ export const taskOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['task'] } },
 	options: [
+		{
+			name: 'Add Assignees',
+			value: 'addAssignees',
+			action: 'Add assignees to task',
+			description: 'Assign board members to a task; members already assigned stay assigned',
+			routing: operationRouting({
+				method: 'PUT',
+				path: TASK_PATH,
+				rootProperty: 'task',
+				simplifyFields: TASK_SIMPLE_FIELDS,
+				preSend: [assigneeChange(true)],
+			}),
+		},
+		{
+			name: 'Bulk Action',
+			value: 'bulkAction',
+			action: 'Run bulk action on tasks',
+			description: 'Move, archive, prioritise, assign or label up to 150 tasks of a board at once',
+			routing: operationRouting({
+				method: 'POST',
+				path: '/projects/{boardId}/tasks/bulk-actions',
+				preSend: [taskBulkBody],
+				simplifyFields: ['message', 'successful_tasks', 'failed_tasks', 'moved_to_another_board'],
+			}),
+		},
+		{
+			name: 'Clone',
+			value: 'clone',
+			action: 'Clone task',
+			description: 'Copy a task into a stage, with or without its assignees, labels and comments',
+			routing: operationRouting({
+				method: 'POST',
+				path: `${TASK_PATH}/clone-task`,
+				rootProperty: 'task',
+				simplifyFields: TASK_SIMPLE_FIELDS,
+				preSend: [taskCloneBody],
+			}),
+		},
 		{
 			name: 'Create',
 			value: 'create',
@@ -121,6 +252,18 @@ export const taskOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Activities',
+			value: 'getActivities',
+			action: 'Get task activities',
+			description: 'List the activity log of a task, newest first by default',
+			routing: operationRouting({
+				method: 'GET',
+				path: `${TASK_PATH}/activities`,
+				rootProperty: 'activities.data',
+				simplifyFields: ACTIVITY_SIMPLE_FIELDS,
+			}),
+		},
+		{
 			name: 'Get Many',
 			value: 'getAll',
 			action: 'Get many tasks',
@@ -143,6 +286,45 @@ export const taskOperations: INodeProperties = {
 				rootProperty: 'task',
 				simplifyFields: TASK_SIMPLE_FIELDS,
 				preSend: [taskMoveBody],
+			}),
+		},
+		{
+			name: 'Pin',
+			value: 'pin',
+			action: 'Pin task',
+			description: 'Pin a task to the top of its stage',
+			routing: operationRouting({
+				method: 'PUT',
+				path: `${TASK_PATH}/pin`,
+				rootProperty: 'task',
+				simplifyFields: ['id', 'is_pinned'],
+				preSend: [addToBody({ pinned: true })],
+			}),
+		},
+		{
+			name: 'Remove Assignees',
+			value: 'removeAssignees',
+			action: 'Remove assignees from task',
+			description: 'Unassign board members from a task; members not assigned are ignored',
+			routing: operationRouting({
+				method: 'PUT',
+				path: TASK_PATH,
+				rootProperty: 'task',
+				simplifyFields: TASK_SIMPLE_FIELDS,
+				preSend: [assigneeChange(false)],
+			}),
+		},
+		{
+			name: 'Unpin',
+			value: 'unpin',
+			action: 'Unpin task',
+			description: 'Take the pin off a task',
+			routing: operationRouting({
+				method: 'PUT',
+				path: `${TASK_PATH}/pin`,
+				rootProperty: 'task',
+				simplifyFields: ['id', 'is_pinned'],
+				preSend: [addToBody({ pinned: false })],
 			}),
 		},
 		{
@@ -179,6 +361,188 @@ export const taskOperations: INodeProperties = {
 	default: 'create',
 };
 
+/** Task activities come 15 per page whatever `per_page` says. */
+const ACTIVITY_PAGE_SIZE = 15;
+
+const TASK_OPERATIONS = [
+	'addAssignees',
+	'clone',
+	'delete',
+	'get',
+	'getActivities',
+	'move',
+	'pin',
+	'removeAssignees',
+	'unpin',
+	'update',
+];
+const ALL_OPERATIONS = [...TASK_OPERATIONS, 'bulkAction', 'create', 'getAll'];
+
+/** Parameters of Clone, Add/Remove Assignees, Bulk Action and Get Activities. */
+const extraFields: INodeProperties[] = [
+	{
+		displayName: 'Clone Options',
+		name: 'cloneOptions',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: { show: show(['clone']) },
+		options: [
+			{
+				displayName: 'Copy Assignees',
+				name: 'copyAssignees',
+				type: 'boolean',
+				default: true,
+				description: 'Whether the copy gets the same assignees',
+			},
+			{
+				displayName: 'Copy Attachments',
+				name: 'copyAttachments',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to copy attachments. Needs FluentBoards Pro.',
+			},
+			{
+				displayName: 'Copy Comments',
+				name: 'copyComments',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to copy the comments',
+			},
+			{
+				displayName: 'Copy Labels',
+				name: 'copyLabels',
+				type: 'boolean',
+				default: true,
+				description: 'Whether the copy gets the same labels',
+			},
+			{
+				displayName: 'Copy Subtasks',
+				name: 'copySubtasks',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to copy subtasks. Needs FluentBoards Pro.',
+			},
+		],
+	},
+	{
+		displayName: 'Assignee Names or IDs',
+		name: 'memberIds',
+		type: 'multiOptions',
+		typeOptions: { loadOptionsMethod: 'getMembers', loadOptionsDependsOn: ['boardId.value'] },
+		required: true,
+		default: [],
+		description:
+			'Board members to assign to the task. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		displayOptions: { show: show(['addAssignees']) },
+	},
+	{
+		displayName: 'Assignee Names or IDs',
+		name: 'memberIds',
+		type: 'multiOptions',
+		typeOptions: { loadOptionsMethod: 'getMembers', loadOptionsDependsOn: ['boardId.value'] },
+		required: true,
+		default: [],
+		description:
+			'Board members to unassign from the task. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		displayOptions: { show: show(['removeAssignees']) },
+	},
+	{
+		displayName: 'Task IDs',
+		name: 'taskIds',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'e.g. 85,86,87',
+		description: "Comma-separated IDs of tasks on the board in 'Board', at most 150",
+		displayOptions: { show: show(['bulkAction']) },
+	},
+	{
+		displayName: 'Action',
+		name: 'bulkAction',
+		type: 'options',
+		options: [
+			{ name: 'Add Labels', value: 'add_labels', description: 'Put labels on every task' },
+			{ name: 'Archive', value: 'archive_tasks', description: 'Archive every task' },
+			{
+				name: 'Assign Members',
+				value: 'assign_members',
+				description: 'Assign board members to every task',
+			},
+			{
+				name: 'Change Priority',
+				value: 'change_priority',
+				description: 'Give every task the same priority',
+			},
+			{ name: 'Move to Stage', value: 'move_tasks', description: 'Move every task to one stage' },
+		],
+		default: 'move_tasks',
+		description: 'What to do with the tasks',
+		displayOptions: { show: show(['bulkAction']) },
+	},
+	{
+		displayName: 'Target Stage ID',
+		name: 'targetStageId',
+		type: 'number',
+		required: true,
+		default: 0,
+		description: "ID of the stage to move the tasks to (a stage of 'Target Board ID' if set)",
+		displayOptions: { show: { ...show(['bulkAction']), bulkAction: ['move_tasks'] } },
+	},
+	{
+		displayName: 'Target Board ID',
+		name: 'targetBoardId',
+		type: 'number',
+		default: 0,
+		description: 'ID of another board to move the tasks to. Leave 0 to stay on this board.',
+		displayOptions: { show: { ...show(['bulkAction']), bulkAction: ['move_tasks'] } },
+	},
+	{
+		displayName: 'Priority',
+		name: 'bulkPriority',
+		type: 'options',
+		options: priorityOptions,
+		default: 'high',
+		description: 'Priority to give every task',
+		displayOptions: { show: { ...show(['bulkAction']), bulkAction: ['change_priority'] } },
+	},
+	{
+		displayName: 'Member Names or IDs',
+		name: 'memberIds',
+		type: 'multiOptions',
+		typeOptions: { loadOptionsMethod: 'getMembers', loadOptionsDependsOn: ['boardId.value'] },
+		required: true,
+		default: [],
+		description:
+			'Board members to assign to every task. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		displayOptions: { show: { ...show(['bulkAction']), bulkAction: ['assign_members'] } },
+	},
+	{
+		displayName: 'Label Names or IDs',
+		name: 'labelIds',
+		type: 'multiOptions',
+		typeOptions: { loadOptionsMethod: 'getLabels', loadOptionsDependsOn: ['boardId.value'] },
+		required: true,
+		default: [],
+		description:
+			'Labels to put on every task. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+		displayOptions: { show: { ...show(['bulkAction']), bulkAction: ['add_labels'] } },
+	},
+	{
+		displayName: 'Sort',
+		name: 'activitySort',
+		type: 'options',
+		options: [
+			{ name: 'Newest First', value: 'newest' },
+			{ name: 'Oldest First', value: 'oldest' },
+		],
+		default: 'newest',
+		description: 'Order of the activities',
+		displayOptions: { show: show(['getActivities']) },
+		routing: { send: { type: 'query', property: 'filter' } },
+	},
+];
+
 const dateField = (displayName: string, name: string, description: string): INodeProperties => ({
 	displayName,
 	name,
@@ -190,14 +554,14 @@ const dateField = (displayName: string, name: string, description: string): INod
 export const taskFields: INodeProperties[] = [
 	{
 		...boardLocator,
-		displayOptions: { show: show(['create', 'delete', 'get', 'getAll', 'move', 'update']) },
+		displayOptions: { show: show(ALL_OPERATIONS) },
 	},
 	{
 		...stageLocator,
 		displayName: 'Stage',
-		displayOptions: { show: show(['create', 'move']) },
+		displayOptions: { show: show(['clone', 'create', 'move']) },
 	},
-	{ ...taskLocator, displayOptions: { show: show(['delete', 'get', 'move', 'update']) } },
+	{ ...taskLocator, displayOptions: { show: show(TASK_OPERATIONS) } },
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -206,8 +570,9 @@ export const taskFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'e.g. Write release notes',
-		displayOptions: { show: show(['create']) },
+		displayOptions: { show: show(['clone', 'create']) },
 	},
+	...extraFields,
 	{
 		displayName: 'Additional Fields',
 		name: 'additionalFields',
@@ -464,5 +829,21 @@ export const taskFields: INodeProperties[] = [
 			},
 		],
 	},
-	...outputFields(show(['create', 'get', 'getAll', 'move', 'update'])),
+	...getManyFields(show(['getActivities']), { pageSize: ACTIVITY_PAGE_SIZE }),
+	...outputFields(
+		show([
+			'addAssignees',
+			'bulkAction',
+			'clone',
+			'create',
+			'get',
+			'getActivities',
+			'getAll',
+			'move',
+			'pin',
+			'removeAssignees',
+			'unpin',
+			'update',
+		]),
+	),
 ];
