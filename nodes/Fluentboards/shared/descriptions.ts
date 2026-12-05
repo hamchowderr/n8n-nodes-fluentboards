@@ -143,3 +143,16 @@ export const MEMBER_SIMPLE_FIELDS = [
 	'is_wpadmin',
 	'photo',
 ];
+
+/** Fields kept by 'Output: Simplified' for activity log entries. */
+export const ACTIVITY_SIMPLE_FIELDS = [
+	'id',
+	'object_id',
+	'action',
+	'column',
+	'old_value',
+	'new_value',
+	'description',
+	'created_at',
+	'user',
+];
