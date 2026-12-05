@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-12-05)
+
+- Releases publish through npm Trusted Publishing and staged publishing: each version waits for maintainer approval on npmjs.com. No code changes.
+
 ## 0.1.0 (2026-12-05)
 
 - Releases publish from GitHub Actions on merge to main.
