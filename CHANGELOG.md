@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-05)
+
+- New **Member** resource: Add (as member or viewer), Get Many, Remove.
+- New **Folder** resource: Add Boards, Create, Delete, Get, Get Many, Remove Board, Update.
+- New **Report** resource: Get Activity, Get Overview, Get Tasks, filtered by board and date range.
+- **Task**: Add Assignees, Remove Assignees, Bulk Action, Clone, Get Activities, Pin and Unpin.
+
 ## 0.1.2 (2026-12-05)
 
 - Node and credential icons now use the official FluentBoards logo.
