@@ -2,6 +2,7 @@ import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from '
 import { listSearch, loadOptions } from './listSearch';
 import { boardFields, boardOperations } from './resources/board';
 import { commentFields, commentOperations } from './resources/comment';
+import { folderFields, folderOperations } from './resources/folder';
 import { labelFields, labelOperations } from './resources/label';
 import { memberFields, memberOperations } from './resources/member';
 import { reportFields, reportOperations } from './resources/report';
@@ -19,7 +20,7 @@ export class Fluentboards implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage boards, stages, tasks, labels, comments, members and reports in FluentBoards',
+		description: 'Manage boards, stages, tasks, labels, comments, members, folders and reports in FluentBoards',
 		defaults: {
 			name: 'FluentBoards',
 		},
@@ -45,6 +46,7 @@ export class Fluentboards implements INodeType {
 				options: [
 					{ name: 'Board', value: 'board' },
 					{ name: 'Comment', value: 'comment' },
+					{ name: 'Folder', value: 'folder' },
 					{ name: 'Label', value: 'label' },
 					{ name: 'Member', value: 'member' },
 					{ name: 'Report', value: 'report' },
@@ -67,6 +69,8 @@ export class Fluentboards implements INodeType {
 			...memberFields,
 			reportOperations,
 			...reportFields,
+			folderOperations,
+			...folderFields,
 		],
 	};
 

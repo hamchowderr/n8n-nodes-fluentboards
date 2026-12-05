@@ -66,6 +66,13 @@ export const labelLocator = locator(
 	"A label of the board in 'Board'. Pick it from the list or enter its numeric ID.",
 );
 
+export const folderLocator = locator(
+	'Folder',
+	'folderId',
+	'searchFolders',
+	'The folder to work with. Pick it from the list or enter its numeric ID.',
+);
+
 export const priorityOptions = [
 	{ name: 'High', value: 'high' },
 	{ name: 'Low', value: 'low' },
@@ -156,3 +163,6 @@ export const ACTIVITY_SIMPLE_FIELDS = [
 	'created_at',
 	'user',
 ];
+
+/** Fields kept by 'Output: Simplified' for folders (the API's whole compact shape). */
+export const FOLDER_SIMPLE_FIELDS = ['id', 'title', 'created_by', 'boards_ids'];

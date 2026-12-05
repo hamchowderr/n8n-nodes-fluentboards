@@ -136,11 +136,14 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 |---|---|
 | Board | Archive, Create, Delete, Get, Get Many, Restore, Update |
 | Stage | Archive, Create, Get Many, Restore, Update |
-| Task | Create, Delete, Get, Get Many, Move, Update |
+| Task | Add Assignees, Bulk Action, Clone, Create, Delete, Get, Get Activities, Get Many, Move, Pin, Remove Assignees, Unpin, Update |
 | Label | Add to Task, Create, Delete, Get Many, Remove From Task, Update |
 | Comment | Create, Delete, Get Many, Update |
+| Member | Add, Get Many, Remove |
+| Folder | Add Boards, Create, Delete, Get, Get Many, Remove Board, Update |
+| Report | Get Activity, Get Overview, Get Tasks |
 
-Boards, stages, tasks and labels can be picked from a searchable list or entered by ID. Stage, task and label lists show the board chosen in **Board**. Results come back simplified by default. Set **Output** to **Raw** for the full record, or **Selected Fields** for the fields you list.
+Boards, stages, tasks, labels and folders can be picked from a searchable list or entered by ID. Stage, task and label lists show the board chosen in **Board**. Results come back simplified by default. Set **Output** to **Raw** for the full record, or **Selected Fields** for the fields you list.
 
 All of these work on the free FluentBoards plugin. The node can be used as a tool by n8n AI agents.
 
@@ -201,6 +204,12 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 - **Board > Update** needs **Title** every time, because FluentBoards requires it on every board update. Send the current title to keep it.
 - **Stage > Create** returns what FluentBoards sends back: the new stage plus any stage whose position moved.
 - **Label > Remove From Task** takes the label off the task; the label stays on the board. **Label > Delete** removes it from the board and every task.
+- **Task > Add Assignees** and **Remove Assignees** only change the members you list. FluentBoards' task update switches each listed member on or off, so the node reads the task first and sends only the members that need to change.
+- **Task > Bulk Action** moves, archives, prioritises, assigns or labels up to 150 tasks of one board at once. It returns FluentBoards' summary with the tasks that worked and any that didn't.
+- **Task > Clone** copies assignees and labels by default; comments are optional. Copying subtasks and attachments needs FluentBoards Pro.
+- **Member > Add** takes a WordPress user ID and adds the user as a member, or as a viewer with **Viewer Only**. Changing roles later needs FluentBoards Pro.
+- **Folder** operations need a WordPress administrator or a FluentBoards admin. A board is in one folder at a time, so **Add Boards** moves boards out of any other folder.
+- **Report** operations cover the last 7 days unless you set **Start Date** and **End Date**, and every board you can access unless you pick one.
 
 Example: create a task when a form is submitted, then post a comment on it.
 
@@ -224,9 +233,7 @@ Example: create a task when a form is submitted, then post a comment on it.
 ## 🗺️ Roadmap
 
 - 🧪 **Trigger tested on a Pro site**, then submitted for n8n verification.
-- ✅ **More task tools**: subtasks, checklists, attachments, assignee and watcher changes.
-- 👥 **Board members and folders.**
-- 🧾 **Pro features**: custom fields, time tracking, task dependencies and reports, each marked "Requires FluentBoards Pro".
+- 🧾 **Pro features**: subtasks, attachments, custom fields, time tracking, task dependencies, member roles and the roadmap and timesheet reports, each marked "Requires FluentBoards Pro".
 
 ---
 

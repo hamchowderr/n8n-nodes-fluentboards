@@ -80,6 +80,17 @@ export const listSearch = {
 		return { results };
 	},
 
+	async searchFolders(
+		this: ILoadOptionsFunctions,
+		filter?: string,
+	): Promise<INodeListSearchResult> {
+		const response = await fluentApiRequest.call(this, 'GET', '/admin/folders');
+		const results = asList(getPath(response, 'folders'))
+			.filter((folder) => matches(filter, String(folder.title)))
+			.map((folder) => ({ name: String(folder.title), value: String(folder.id) }));
+		return { results };
+	},
+
 	async searchLabels(this: ILoadOptionsFunctions, filter?: string): Promise<INodeListSearchResult> {
 		const board = currentBoard.call(this);
 		const response = await fluentApiRequest.call(this, 'GET', `/projects/${board}/labels`);
