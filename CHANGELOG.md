@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-05)
+
+- Node and credential icons now use the official FluentBoards logo.
+
 ## 0.1.1 (2026-12-05)
 
 - Releases publish through npm Trusted Publishing and staged publishing: each version waits for maintainer approval on npmjs.com. No code changes.
