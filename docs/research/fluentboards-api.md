@@ -142,15 +142,26 @@ Built (MVP, all free plugin):
 | | Delete / Update | `/projects/{b}/tasks/comments/{c}` |
 | | Get Many | `GET /projects/{b}/tasks/{t}/comments` (10 per page) |
 
+Built 2026-12-05 (free plugin):
+
+| Resource | Operation | Route |
+|---|---|---|
+| Task | Add / Remove Assignees | `GET` then `PUT /projects/{b}/tasks/{t}` with `property: assignees` and only the IDs that need to change (the property toggles) |
+| | Bulk Action | `POST /projects/{b}/tasks/bulk-actions` |
+| | Clone | `POST /projects/{b}/tasks/{t}/clone-task` (every flag sent; subtask and attachment default off) |
+| | Get Activities | `GET /projects/{b}/tasks/{t}/activities` (15 per page) |
+| | Pin / Unpin | `PUT /projects/{b}/tasks/{t}/pin` with `pinned` true / false |
+| Member | Add / Get Many / Remove | `POST /projects/{b}/add-members`, `GET /projects/{b}/users`, `POST /projects/{b}/user/{u}/remove` |
+| Folder | Create / Get / Get Many / Update / Delete | `/admin/folders[/{f}]` |
+| | Add Boards / Remove Board | `POST /admin/folders/{f}/add-board`, `remove-board`; the folder is read again for the output |
+| Report | Get Overview / Tasks / Activity | `GET /reports/overview`, `/reports/tasks`, `/reports/activity` |
+
 Next, in order (each its own issue):
 
-1. Task extras (free): Clone, Pin, Assign Yourself, Bulk Actions, Get Activities; Task assignees add/remove as explicit operations (the API toggles).
-2. Member: Get Many, Add, Remove (free); role changes and invitations (Pro).
-3. Folder (free): CRUD, add/remove board.
-4. Subtask (Pro), Attachment (Pro, URL attachments only; no binary upload yet), Custom Field (Pro), Time Tracking (Pro).
-5. Task dependencies and recurring tasks (Pro).
-6. Reports (overview, tasks, activity free; roadmap, timesheet Pro).
-7. Not planned: admin, AI, cloud storage, import/export, onboarding, public boards, MCP, license, notification settings, UI view settings.
+1. Subtask (Pro), Attachment (Pro, URL attachments only; no binary upload yet), Custom Field (Pro), Time Tracking (Pro).
+2. Task dependencies and recurring tasks (Pro).
+3. Member roles and invitations, roadmap and timesheet reports (Pro).
+4. Not planned: admin, AI, cloud storage, import/export, onboarding, public boards, MCP, license, notification settings, UI view settings.
 
 ## 6. Prior art
 
