@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
-- Publish as a public npm package (`publishConfig.access`), which the first publish with provenance needs.
+## 0.1.0 (2026-12-05)
 
+- Releases publish from GitHub Actions on merge to main.
+- Publish as a public npm package (`publishConfig.access`), which the first publish with provenance needs.
 - Follow the API as documented, with no workarounds: Board > Update now takes a required Title instead of reading the current one, and Stage > Create returns FluentBoards' `updatedStages` list instead of guessing the new stage.
 - Output option on every operation that returns records: Simplified (default), Raw, or Selected Fields (always with the ID). Replaces the Simplify toggle and now covers stages and labels too.
 - Descriptions on every parameter, so AI agents can choose and fill them.
