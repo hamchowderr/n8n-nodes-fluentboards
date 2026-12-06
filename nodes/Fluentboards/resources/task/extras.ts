@@ -209,6 +209,31 @@ export const taskExtraOptions: INodePropertyOptions[] = [
 		}),
 	},
 	{
+		name: 'Get Many by Contact',
+		value: 'getManyByContact',
+		action: 'Get tasks by FluentCRM contact',
+		description:
+			'List the tasks linked to a FluentCRM contact, with board and stage. Needs FluentCRM and permission to read contacts.',
+		routing: operationRouting({
+			method: 'GET',
+			path: '/tasks/crm-associated-tasks/{contactId}',
+			rootProperty: 'tasks',
+			simplifyFields: TASK_SIMPLE_FIELDS,
+		}),
+	},
+	{
+		name: 'Get Stage',
+		value: 'getStage',
+		action: 'Get stage of task',
+		description: 'Get the stage a task is in',
+		routing: operationRouting({
+			method: 'GET',
+			path: '/tasks/stage/{taskId}',
+			rootProperty: 'stage',
+			simplifyFields: ['id', 'board_id', 'title', 'position', 'settings', 'archived_at'],
+		}),
+	},
+	{
 		name: 'Get Stage Page',
 		value: 'getStagePage',
 		action: 'Get page of tasks in stage',
@@ -325,13 +350,18 @@ export const taskExtraOptions: INodePropertyOptions[] = [
 	},
 ];
 
-/** Every operation of this file (each needs the 'Board' picker). */
-export const TASK_EXTRA_OPERATIONS = taskExtraOptions.map((option) => String(option.value));
+/** Operations of this file that work without a board. */
+const TASK_EXTRA_NO_BOARD = ['getManyByContact'];
+/** Every operation of this file. */
+export const TASK_EXTRA_ALL = taskExtraOptions.map((option) => String(option.value));
+/** Operations of this file that need the 'Board' picker. */
+export const TASK_EXTRA_OPERATIONS = TASK_EXTRA_ALL.filter((op) => !TASK_EXTRA_NO_BOARD.includes(op));
 /** Operations of this file that need the 'Task' picker. */
 export const TASK_EXTRA_WITH_TASK = [
 	'assignYourself',
 	'detachYourself',
 	'getFeed',
+	'getStage',
 	'moveToNextStage',
 	'removeCover',
 	'setIntegrationType',
@@ -344,7 +374,7 @@ export const TASK_EXTRA_WITH_TASK = [
 /** Operations of this file that need the 'Stage' picker. */
 export const TASK_EXTRA_WITH_STAGE = ['createFromImage', 'getStagePage'];
 /** Operations of this file with the 'Output' option (Bulk Delete returns counts only). */
-export const TASK_EXTRA_WITH_OUTPUT = TASK_EXTRA_OPERATIONS.filter((op) => op !== 'bulkDelete');
+export const TASK_EXTRA_WITH_OUTPUT = TASK_EXTRA_ALL.filter((op) => op !== 'bulkDelete');
 
 const includeArchived = (operations: string[]): INodeProperties => ({
 	displayName: 'Include Archived',
@@ -368,6 +398,15 @@ export const taskExtraFields: INodeProperties[] = [
 		displayOptions: { show: show(['bulkDelete', 'bulkRestore']) },
 	},
 	binaryField(show(['createFromImage', 'uploadCover', 'uploadMedia'])),
+	{
+		displayName: 'FluentCRM Contact ID',
+		name: 'contactId',
+		type: 'number',
+		required: true,
+		default: 0,
+		description: 'ID of the FluentCRM contact (subscriber)',
+		displayOptions: { show: show(['getManyByContact']) },
+	},
 	includeArchived(['getBoardTasks', 'getByStage', 'getStagePage']),
 	{
 		displayName: 'Page Size',
@@ -542,5 +581,5 @@ export const taskExtraFields: INodeProperties[] = [
 	},
 	...getManyFields(show(['getArchived', 'getFeed']), { pageSize: 50 }),
 	...getManyFields(show(['getTable'])),
-	...getManyFields(show(['getBoardTasks', 'getByStage']), { paginated: false }),
+	...getManyFields(show(['getBoardTasks', 'getByStage', 'getManyByContact']), { paginated: false }),
 ];
