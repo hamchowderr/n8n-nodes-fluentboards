@@ -5,7 +5,6 @@ import type {
 	INodeProperties,
 	PreSendAction,
 } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
 import {
 	ACTIVITY_SIMPLE_FIELDS,
 	TASK_SIMPLE_FIELDS,
@@ -17,13 +16,23 @@ import {
 import {
 	addToBody,
 	dateParameter,
+	byName,
 	getManyFields,
+	idList,
 	idValue,
 	operationRouting,
 	propertyUpdates,
 	outputFields,
 } from '../../shared/routing';
 import { fluentApiRequest, getPath } from '../../shared/transport';
+import {
+	TASK_EXTRA_OPERATIONS,
+	TASK_EXTRA_WITH_OUTPUT,
+	TASK_EXTRA_WITH_STAGE,
+	TASK_EXTRA_WITH_TASK,
+	taskExtraFields,
+	taskExtraOptions,
+} from './extras';
 
 const show = (operation: string[]) => ({ resource: ['task'], operation });
 const TASK_PATH = '/projects/{boardId}/tasks/{taskId}';
@@ -102,23 +111,6 @@ export async function taskCloneBody(
 }
 
 /** Parses a comma-separated or array ID parameter into numbers. */
-function idList(context: IExecuteSingleFunctions, name: string, displayName: string): number[] {
-	const raw = context.getNodeParameter(name, []) as unknown;
-	const parts = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
-	const ids = parts.map((part) => String(part).trim()).filter((part) => part !== '');
-	const bad = ids.find((id) => !/^[0-9]+$/.test(id));
-	if (bad !== undefined || ids.length === 0) {
-		throw new NodeOperationError(
-			context.getNode(),
-			`'${bad ?? ''}' in '${displayName}' isn't a valid ID [item ${context.getItemIndex()}]`,
-			{
-				description: `Enter one or more numeric IDs in '${displayName}', separated by commas.`,
-				itemIndex: context.getItemIndex(),
-			},
-		);
-	}
-	return ids.map(Number);
-}
 
 /**
  * preSend factory for Add Assignees / Remove Assignees. FluentBoards' task
@@ -181,6 +173,7 @@ export const taskOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['task'] } },
 	options: [
+		...taskExtraOptions,
 		{
 			name: 'Add Assignees',
 			value: 'addAssignees',
@@ -357,7 +350,7 @@ export const taskOperations: INodeProperties = {
 				],
 			}),
 		},
-	],
+	].sort(byName),
 	default: 'create',
 };
 
@@ -376,7 +369,13 @@ const TASK_OPERATIONS = [
 	'unpin',
 	'update',
 ];
-const ALL_OPERATIONS = [...TASK_OPERATIONS, 'bulkAction', 'create', 'getAll'];
+const ALL_OPERATIONS = [
+	...TASK_OPERATIONS,
+	'bulkAction',
+	'create',
+	'getAll',
+	...TASK_EXTRA_OPERATIONS,
+];
 
 /** Parameters of Clone, Add/Remove Assignees, Bulk Action and Get Activities. */
 const extraFields: INodeProperties[] = [
@@ -559,9 +558,13 @@ export const taskFields: INodeProperties[] = [
 	{
 		...stageLocator,
 		displayName: 'Stage',
-		displayOptions: { show: show(['clone', 'create', 'move']) },
+		displayOptions: { show: show(['clone', 'create', 'move', ...TASK_EXTRA_WITH_STAGE]) },
 	},
-	{ ...taskLocator, displayOptions: { show: show(TASK_OPERATIONS) } },
+	{
+		...taskLocator,
+		displayOptions: { show: show([...TASK_OPERATIONS, ...TASK_EXTRA_WITH_TASK]) },
+	},
+	...taskExtraFields,
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -734,7 +737,7 @@ export const taskFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add Filter',
 		default: {},
-		displayOptions: { show: show(['getAll']) },
+		displayOptions: { show: show(['getAll', 'getTable']) },
 		options: [
 			{
 				displayName: 'Assignee Names or IDs',
@@ -844,6 +847,7 @@ export const taskFields: INodeProperties[] = [
 			'removeAssignees',
 			'unpin',
 			'update',
+			...TASK_EXTRA_WITH_OUTPUT,
 		]),
 	),
 ];

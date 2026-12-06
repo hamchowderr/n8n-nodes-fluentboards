@@ -1,6 +1,11 @@
 import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
 import { MEMBER_SIMPLE_FIELDS, boardLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { byName, getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import {
+	MEMBER_EXTRA_OPERATIONS,
+	memberExtraFields,
+	memberExtraOptions,
+} from './extras';
 
 const show = (operation: string[]) => ({ resource: ['member'], operation });
 
@@ -23,6 +28,7 @@ export const memberOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['member'] } },
 	options: [
+		...memberExtraOptions,
 		{
 			name: 'Add',
 			value: 'add',
@@ -59,12 +65,16 @@ export const memberOperations: INodeProperties = {
 				deleted: true,
 			}),
 		},
-	],
+	].sort(byName),
 	default: 'getAll',
 };
 
 export const memberFields: INodeProperties[] = [
-	{ ...boardLocator, displayOptions: { show: show(['add', 'getAll', 'remove']) } },
+	{
+		...boardLocator,
+		displayOptions: { show: show(['add', 'getAll', 'getAssignees', 'remove']) },
+	},
+	...memberExtraFields,
 	{
 		displayName: 'WordPress User ID',
 		name: 'wpUserId',
@@ -95,5 +105,11 @@ export const memberFields: INodeProperties[] = [
 		displayOptions: { show: show(['remove']) },
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
-	...outputFields(show(['add', 'getAll'])),
+	...outputFields(
+		show([
+			'add',
+			'getAll',
+			...MEMBER_EXTRA_OPERATIONS,
+		]),
+	),
 ];
