@@ -40,6 +40,8 @@ export interface OperationSpec {
 	deleted?: boolean;
 	/** Fields kept when 'Output' is 'Simplified' (10 or fewer). Adds the 'Output' handling. */
 	simplifyFields?: string[];
+	/** Fixed query string values. */
+	qs?: IDataObject;
 	/** Extra preSend steps, run after path parameters are resolved. */
 	preSend?: PreSendAction[];
 	/** Extra postReceive steps, run after unwrapping and before the 'Output' shaping. */
@@ -245,7 +247,7 @@ export function operationRouting(spec: OperationSpec): INodePropertyOptions['rou
 	if (spec.simplifyFields) postReceive.push(shapeOutput(spec.simplifyFields));
 
 	return {
-		request: { method: spec.method, url: spec.path },
+		request: { method: spec.method, url: spec.path, ...(spec.qs ? { qs: spec.qs } : {}) },
 		send: { preSend: [resolvePathParameters, ...(spec.preSend ?? [])] },
 		output: { postReceive },
 	};
@@ -506,4 +508,23 @@ export function mapToItems(keyName: string, valueName: string): PostReceiveActio
 /** Sorts operation options by name (the UX tests expect alphabetical order). */
 export function byName<T extends { name: string }>(a: T, b: T): number {
 	return a.name.localeCompare(b.name);
+}
+
+/** Reads a list of numeric IDs (multi-select or comma-separated text), naming the parameter when one is invalid. */
+export function idList(context: IExecuteSingleFunctions, name: string, displayName: string): number[] {
+	const raw = context.getNodeParameter(name, []) as unknown;
+	const parts = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
+	const ids = parts.map((part) => String(part).trim()).filter((part) => part !== '');
+	const bad = ids.find((id) => !/^[0-9]+$/.test(id));
+	if (bad !== undefined || ids.length === 0) {
+		throw new NodeOperationError(
+			context.getNode(),
+			`'${bad ?? ''}' in '${displayName}' isn't a valid ID [item ${context.getItemIndex()}]`,
+			{
+				description: `Enter one or more numeric IDs in '${displayName}', separated by commas.`,
+				itemIndex: context.getItemIndex(),
+			},
+		);
+	}
+	return ids.map(Number);
 }

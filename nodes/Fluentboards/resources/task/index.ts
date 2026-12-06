@@ -5,7 +5,6 @@ import type {
 	INodeProperties,
 	PreSendAction,
 } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
 import {
 	ACTIVITY_SIMPLE_FIELDS,
 	TASK_SIMPLE_FIELDS,
@@ -18,6 +17,7 @@ import {
 	addToBody,
 	dateParameter,
 	getManyFields,
+	idList,
 	idValue,
 	operationRouting,
 	propertyUpdates,
@@ -102,23 +102,6 @@ export async function taskCloneBody(
 }
 
 /** Parses a comma-separated or array ID parameter into numbers. */
-function idList(context: IExecuteSingleFunctions, name: string, displayName: string): number[] {
-	const raw = context.getNodeParameter(name, []) as unknown;
-	const parts = Array.isArray(raw) ? raw : String(raw ?? '').split(',');
-	const ids = parts.map((part) => String(part).trim()).filter((part) => part !== '');
-	const bad = ids.find((id) => !/^[0-9]+$/.test(id));
-	if (bad !== undefined || ids.length === 0) {
-		throw new NodeOperationError(
-			context.getNode(),
-			`'${bad ?? ''}' in '${displayName}' isn't a valid ID [item ${context.getItemIndex()}]`,
-			{
-				description: `Enter one or more numeric IDs in '${displayName}', separated by commas.`,
-				itemIndex: context.getItemIndex(),
-			},
-		);
-	}
-	return ids.map(Number);
-}
 
 /**
  * preSend factory for Add Assignees / Remove Assignees. FluentBoards' task
