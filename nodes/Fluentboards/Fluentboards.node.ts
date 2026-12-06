@@ -1,9 +1,12 @@
 import { NodeConnectionTypes, type INodeType, type INodeTypeDescription } from 'n8n-workflow';
 import { listSearch, loadOptions } from './listSearch';
+import { adminFields, adminOperations } from './resources/admin';
+import { aiFields, aiOperations } from './resources/ai';
 import { boardFields, boardOperations } from './resources/board';
 import { commentFields, commentOperations } from './resources/comment';
 import { dashboardFields, dashboardOperations } from './resources/dashboard';
 import { folderFields, folderOperations } from './resources/folder';
+import { importFields, importOperations } from './resources/import';
 import { labelFields, labelOperations } from './resources/label';
 import { memberFields, memberOperations } from './resources/member';
 import { notificationFields, notificationOperations } from './resources/notification';
@@ -47,10 +50,13 @@ export class Fluentboards implements INodeType {
 				type: 'options',
 				noDataExpression: true,
 				options: [
+					{ name: 'Admin', value: 'admin' },
+					{ name: 'AI', value: 'ai' },
 					{ name: 'Board', value: 'board' },
 					{ name: 'Comment', value: 'comment' },
 					{ name: 'Dashboard', value: 'dashboard' },
 					{ name: 'Folder', value: 'folder' },
+					{ name: 'Import', value: 'import' },
 					{ name: 'Label', value: 'label' },
 					{ name: 'Member', value: 'member' },
 					{ name: 'Notification', value: 'notification' },
@@ -83,6 +89,12 @@ export class Fluentboards implements INodeType {
 			...folderFields,
 			webhookOperations,
 			...webhookFields,
+			adminOperations,
+			...adminFields,
+			aiOperations,
+			...aiFields,
+			importOperations,
+			...importFields,
 		],
 	};
 
