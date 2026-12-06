@@ -14,6 +14,7 @@ import {
 	mapToItems,
 	operationRouting,
 	refetch,
+	splitArray,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['board'], operation });
@@ -179,6 +180,30 @@ export const boardExtraOptions: INodePropertyOptions[] = [
 		}),
 	},
 	{
+		name: 'Get Many by Type',
+		value: 'getManyByType',
+		action: 'Get boards by type',
+		description: 'List your active boards of one type, oldest first',
+		routing: operationRouting({
+			method: 'GET',
+			path: '/tasks/boards-by-type/{boardType}',
+			rootProperty: 'boards',
+			simplifyFields: BOARD_SIMPLE_FIELDS,
+		}),
+	},
+	{
+		name: 'Get Task Contacts',
+		value: 'getTaskContacts',
+		action: 'Get board task FluentCRM contacts',
+		description: "List the FluentCRM contacts linked to a board's tasks, sorted by name",
+		routing: operationRouting({
+			method: 'GET',
+			path: '/contacts/{boardId}',
+			postReceive: [splitArray],
+			simplifyFields: ['id', 'display_name', 'email', 'photo'],
+		}),
+	},
+	{
 		name: 'Get Many by Contact',
 		value: 'getManyByContact',
 		action: 'Get boards by FluentCRM contact',
@@ -301,6 +326,7 @@ export const BOARD_EXTRA_WITH_BOARD = [
 	'getChanges',
 	'getContacts',
 	'getMenuItems',
+	'getTaskContacts',
 	'pin',
 	'setBackground',
 	'setContact',
@@ -360,6 +386,18 @@ export const boardExtraFields: INodeProperties[] = [
 				description: 'Whether copied template stages and tasks stay templates',
 			},
 		],
+	},
+	{
+		displayName: 'Type',
+		name: 'boardType',
+		type: 'options',
+		options: [
+			{ name: 'Roadmap', value: 'roadmap' },
+			{ name: 'To-Do', value: 'to-do' },
+		],
+		default: 'to-do',
+		description: 'Board type to list',
+		displayOptions: { show: show(['getManyByType']) },
 	},
 	{
 		displayName: 'FluentCRM Contact ID',

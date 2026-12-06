@@ -103,9 +103,14 @@ describe('AI agent readiness', () => {
 		const walk = (properties: INodeProperties[], prefix = '') => {
 			for (const property of properties) {
 				if (['operation', 'resource'].includes(property.name) || property.type === 'notice') continue;
+				const group = (property as { values?: INodeProperties[] }).values;
+				if (group) {
+					walk(group, `${prefix}${property.name}.`);
+					continue;
+				}
 				const container = ['collection', 'fixedCollection'].includes(property.type);
 				if (!container && !property.description) missing.push(prefix + property.name);
-				if (container) walk((property.options ?? []) as INodeProperties[], `${property.name}.`);
+				if (container) walk((property.options ?? []) as INodeProperties[], `${prefix}${property.name}.`);
 			}
 		};
 		walk(description.properties);
