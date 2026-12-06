@@ -26,7 +26,8 @@ export class Fluentboards implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Manage boards, stages, tasks, labels, comments, members, folders and reports in FluentBoards',
+		description:
+			'Manage boards, stages, tasks, labels, comments, members, folders, reports, notifications, webhooks, AI and imports in FluentBoards',
 		defaults: {
 			name: 'FluentBoards',
 		},
