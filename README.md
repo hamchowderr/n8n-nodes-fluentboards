@@ -25,7 +25,7 @@ Tell your workflow what should happen on a board:
 
 > _"When a form is submitted, open a task in To Do."_ · _"When a task moves to Done, post in Slack."_ · _"Every Monday, list overdue urgent tasks and email the owners."_
 
-- **Two nodes in one package.** The **FluentBoards** action node works with boards, stages, tasks, labels and comments. The **FluentBoards Trigger** starts a workflow when tasks, comments or stages change.
+- **Two nodes in one package.** The **FluentBoards** action node covers every free FluentBoards REST endpoint: 156 operations across boards, stages, tasks, labels, comments, members, folders, reports, dashboard, notifications, webhooks, admin settings, AI and board import. The **FluentBoards Trigger** starts a workflow when tasks, comments or stages change.
 - **Pick, don't paste.** Boards, stages, tasks and labels come from searchable lists. Stage, task and label lists follow the board you picked. Any of them can also be set by ID or from an expression.
 - **Lean output.** Every record comes back trimmed to the 10 or fewer fields you'll actually use. Set **Output** to **Raw** for the full record, or to **Selected Fields** to list your own (the ID always comes along).
 - **Every list, all of it.** Get Many follows FluentBoards' pagination, or stops at your **Limit**.
@@ -134,14 +134,20 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operations |
 |---|---|
-| Board | Archive, Create, Delete, Get, Get Many, Restore, Update |
-| Stage | Archive, Create, Get Many, Restore, Update |
-| Task | Add Assignees, Bulk Action, Clone, Create, Delete, Get, Get Activities, Get Many, Move, Pin, Remove Assignees, Unpin, Update |
-| Label | Add to Task, Create, Delete, Get Many, Remove From Task, Update |
-| Comment | Create, Delete, Get Many, Update |
-| Member | Add, Get Many, Remove |
+| Board | Archive, Create, Create With First Task, Delete, Duplicate, Get, Get Activities, Get Background Colors, Get Changes, Get Contacts, Get Currencies, Get Many, Get Many by Contact, Get Many by Type, Get Menu Items, Get Pinned, Get Recent, Get Task Contacts, Pin, Restore, Search, Set Background, Set Contact, Skip Onboarding, Unpin, Update, Update Properties, Upload Background |
+| Stage | Archive, Archive All Tasks, Create, Get Archived, Get Many, Get Task Positions, Move, Move All Tasks, Reorder, Restore, Sort Tasks, Toggle Public, Update |
+| Task | Add Assignees, Assign Yourself, Bulk Action, Bulk Delete, Bulk Restore, Clone, Create, Create From Image, Delete, Detach Yourself, Get, Get Activities, Get Archived, Get Board Tasks, Get by Stage, Get Feed, Get Many, Get Many by Contact, Get Stage, Get Stage Page, Get Table, Move, Move to Next Stage, Pin, Remove Assignees, Remove Cover, Set Integration Type, Set Logo, Unlink Support Ticket, Unpin, Update, Update Dates, Upload Cover, Upload Description File |
+| Label | Add to Task, Create, Delete, Get Many, Get Many for Task, Get Used, Remove From Task, Update |
+| Comment | Create, Delete, Delete Reply, Get Many, Toggle Private, Update, Update Reply, Upload Image |
+| Member | Add, Get, Get Activities, Get Assignees, Get Associated Users, Get Boards, Get Many, Get Stats, Get Task Counts, Get Tasks, Remove, Update Display Name, Upload Photo |
 | Folder | Add Boards, Create, Delete, Get, Get Many, Remove Board, Update |
 | Report | Get Activity, Get Overview, Get Tasks |
+| Dashboard | Get Board Options, Get Member Options, Get Options, Get Tab Config, Get Tasks, Get View Settings, Save Tab Config, Search, Update View Settings |
+| Notification | Get Board Settings, Get Many, Get Settings, Get Unread, Get Unread Count, Mark as Read, Update Board Settings, Update Settings |
+| Webhook | Create Incoming, Create Outgoing, Delete Incoming, Delete Outgoing, Get Many Incoming, Get Many Outgoing, Rename Incoming, Update Outgoing |
+| Admin | Get General Settings, Get MCP Status, Get Modules, Get Pages, Install MCP Adapter, Install Plugin, Toggle MCP |
+| AI | Apply Suggestions, Assist, Generate, Get Models, Get Settings, Save Settings, Test Connection |
+| Import | Import File, Process, Upload Chunk |
 
 Boards, stages, tasks, labels and folders can be picked from a searchable list or entered by ID. Stage, task and label lists show the board chosen in **Board**. Results come back simplified by default. Set **Output** to **Raw** for the full record, or **Selected Fields** for the fields you list.
 
@@ -209,6 +215,11 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 - **Task > Clone** copies assignees and labels by default; comments are optional. Copying subtasks and attachments needs FluentBoards Pro.
 - **Member > Add** takes a WordPress user ID and adds the user as a member, or as a viewer with **Viewer Only**. Changing roles later needs FluentBoards Pro.
 - **Folder** operations need a WordPress administrator or a FluentBoards admin. A board is in one folder at a time, so **Add Boards** moves boards out of any other folder.
+- **Dashboard > Search** searches tasks, boards or people across every board you can access, 20 results per page, with status, assignee, label and board filters.
+- **Webhook** operations manage FluentBoards' incoming webhooks (a URL that creates tasks in a stage) and outgoing webhooks (FluentBoards calls your URL on task events). Outgoing deliveries need FluentBoards Pro.
+- **AI** operations use the provider and key saved in FluentBoards' AI settings (shared with other Fluent plugins). **Save Settings** can set them; **Test Connection** checks a key without saving it.
+- **Import > Import File** imports a FluentBoards board export (.json) in one request. For large files, send it in parts with **Upload Chunk**, then run **Process** with page 1, and with later pages while the result says `has_more`.
+- **Admin** operations need a WordPress administrator or FluentBoards admin.
 - **Report** operations cover the last 7 days unless you set **Start Date** and **End Date**, and every board you can access unless you pick one.
 
 Example: create a task when a form is submitted, then post a comment on it.
