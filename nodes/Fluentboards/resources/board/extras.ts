@@ -14,6 +14,7 @@ import {
 	mapToItems,
 	operationRouting,
 	refetch,
+	splitArray,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['board'], operation });
@@ -88,7 +89,41 @@ const pinned = (
 	}),
 });
 
+/** preSend: Create With First Task sends the board, its stages and the optional first task. */
+export async function boardOnboardBody(
+	this: IExecuteSingleFunctions,
+	requestOptions: IHttpRequestOptions,
+): Promise<IHttpRequestOptions> {
+	const options = (this.getNodeParameter('onboardOptions', {}) as IDataObject) ?? {};
+	const board: IDataObject = { title: this.getNodeParameter('title') as string, type: 'to-do' };
+	if (options.description) board.description = options.description;
+	if (options.currency) board.currency = options.currency;
+	const stages = String(this.getNodeParameter('onboardStages', '') ?? '')
+		.split(',')
+		.map((title) => title.trim())
+		.filter((title) => title !== '')
+		.map((title) => ({ title }));
+	const body: IDataObject = { board, stages, withFluentCRM: yesNo(options.installFluentCrm) };
+	const firstTask = String(this.getNodeParameter('firstTaskTitle', '') ?? '').trim();
+	if (firstTask) body.task = { title: firstTask };
+	return { ...requestOptions, body };
+}
+
 export const boardExtraOptions: INodePropertyOptions[] = [
+	{
+		name: 'Create With First Task',
+		value: 'createWithTask',
+		action: 'Create board with first task',
+		description:
+			'Create a board with your own stages and an optional first task in the first stage, as FluentBoards onboarding does',
+		routing: operationRouting({
+			method: 'POST',
+			path: '/projects/onboard',
+			rootProperty: 'board',
+			preSend: [boardOnboardBody],
+			simplifyFields: BOARD_SIMPLE_FIELDS,
+		}),
+	},
 	{
 		name: 'Duplicate',
 		value: 'duplicate',
@@ -176,6 +211,30 @@ export const boardExtraOptions: INodePropertyOptions[] = [
 			path: '/projects/currencies',
 			postReceive: [mapToItems('code', 'name')],
 			simplifyFields: ['code', 'name'],
+		}),
+	},
+	{
+		name: 'Get Many by Type',
+		value: 'getManyByType',
+		action: 'Get boards by type',
+		description: 'List your active boards of one type, oldest first',
+		routing: operationRouting({
+			method: 'GET',
+			path: '/tasks/boards-by-type/{boardType}',
+			rootProperty: 'boards',
+			simplifyFields: BOARD_SIMPLE_FIELDS,
+		}),
+	},
+	{
+		name: 'Get Task Contacts',
+		value: 'getTaskContacts',
+		action: 'Get board task FluentCRM contacts',
+		description: "List the FluentCRM contacts linked to a board's tasks, sorted by name",
+		routing: operationRouting({
+			method: 'GET',
+			path: '/contacts/{boardId}',
+			postReceive: [splitArray],
+			simplifyFields: ['id', 'display_name', 'email', 'photo'],
 		}),
 	},
 	{
@@ -268,6 +327,17 @@ export const boardExtraOptions: INodePropertyOptions[] = [
 
 	pinned('unpin', 'Unpin', 'Unpin board', 'Take a board off your pinned boards', `${BOARD}/unpin-board`),
 	{
+		name: 'Skip Onboarding',
+		value: 'skipOnboarding',
+		action: 'Skip board onboarding',
+		description: 'Mark the FluentBoards first-run onboarding as done so it no longer shows',
+		routing: operationRouting({
+			method: 'PUT',
+			path: '/projects/skip-onboarding',
+			simplifyFields: ['message'],
+		}),
+	},
+	{
 		name: 'Update Properties',
 		value: 'updateProperties',
 		action: 'Update board properties',
@@ -301,6 +371,7 @@ export const BOARD_EXTRA_WITH_BOARD = [
 	'getChanges',
 	'getContacts',
 	'getMenuItems',
+	'getTaskContacts',
 	'pin',
 	'setBackground',
 	'setContact',
@@ -313,6 +384,59 @@ export const BOARD_EXTRA_WITH_BOARD = [
 export const BOARD_EXTRA_OPERATIONS = boardExtraOptions.map((option) => String(option.value));
 
 export const boardExtraFields: INodeProperties[] = [
+	{
+		displayName: 'Stage Names',
+		name: 'onboardStages',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'e.g. To Do, Doing, Done',
+		description: 'Comma-separated names of the stages to create, in order',
+		displayOptions: { show: show(['createWithTask']) },
+	},
+	{
+		displayName: 'First Task Title',
+		name: 'firstTaskTitle',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. Plan the launch',
+		description: 'Title of a task to add to the first stage. Leave empty for none.',
+		displayOptions: { show: show(['createWithTask']) },
+	},
+	{
+		displayName: 'Additional Fields',
+		name: 'onboardOptions',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: show(['createWithTask']) },
+		options: [
+			{
+				displayName: 'Currency',
+				name: 'currency',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. USD',
+				description: 'Three-letter currency code',
+			},
+			{
+				displayName: 'Description',
+				name: 'description',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				default: '',
+				placeholder: 'e.g. Everything for the spring launch',
+				description: 'What the board is for',
+			},
+			{
+				displayName: 'Install FluentCRM',
+				name: 'installFluentCrm',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to install FluentCRM on the site if it is missing',
+			},
+		],
+	},
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -360,6 +484,18 @@ export const boardExtraFields: INodeProperties[] = [
 				description: 'Whether copied template stages and tasks stay templates',
 			},
 		],
+	},
+	{
+		displayName: 'Type',
+		name: 'boardType',
+		type: 'options',
+		options: [
+			{ name: 'Roadmap', value: 'roadmap' },
+			{ name: 'To-Do', value: 'to-do' },
+		],
+		default: 'to-do',
+		description: 'Board type to list',
+		displayOptions: { show: show(['getManyByType']) },
 	},
 	{
 		displayName: 'FluentCRM Contact ID',
