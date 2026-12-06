@@ -345,6 +345,19 @@ export function outputFields(show: NonNullable<IDisplayOptions['show']>): INodeP
 	];
 }
 
+/** preSend factory: sends an ID parameter (resource locator or plain) as a query value. */
+export function idToQuery(name: string, property: string): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		return {
+			...requestOptions,
+			qs: { ...((requestOptions.qs as IDataObject) ?? {}), [property]: idValue(this, name) },
+		};
+	};
+}
+
 /** preSend factory: merges fixed values into the request body. */
 export function addToBody(values: IDataObject): PreSendAction {
 	return async function (
@@ -469,9 +482,13 @@ export function binaryField(show: NonNullable<IDisplayOptions['show']>): INodePr
 
 /**
  * preSend factory for upload routes: sends the input item's binary file as a
- * multipart form field, plus any `extra` text fields.
+ * multipart form field, plus any `extra` text fields (fixed, or read from the
+ * item's parameters).
  */
-export function binaryUpload(field = 'file', extra: IDataObject = {}): PreSendAction {
+export function binaryUpload(
+	field = 'file',
+	extra: IDataObject | ((context: IExecuteSingleFunctions) => IDataObject) = {},
+): PreSendAction {
 	return async function (
 		this: IExecuteSingleFunctions,
 		requestOptions: IHttpRequestOptions,
@@ -485,7 +502,8 @@ export function binaryUpload(field = 'file', extra: IDataObject = {}): PreSendAc
 			new Blob([new Uint8Array(buffer)], { type: binary.mimeType }),
 			binary.fileName ?? 'file',
 		);
-		for (const [key, value] of Object.entries(extra)) form.append(key, String(value));
+		const fields = typeof extra === 'function' ? extra(this) : extra;
+		for (const [key, value] of Object.entries(fields)) form.append(key, String(value));
 		const headers = { ...((requestOptions.headers as IDataObject) ?? {}) };
 		delete headers['Content-Type'];
 		return { ...requestOptions, body: form, headers: headers as IHttpRequestOptions['headers'] };
@@ -528,3 +546,13 @@ export function idList(context: IExecuteSingleFunctions, name: string, displayNa
 	}
 	return ids.map(Number);
 }
+
+/** postReceive: for routes that answer with a bare JSON array, returns one item per element. */
+export const splitArray: PostReceiveAction = async function (
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+): Promise<INodeExecutionData[]> {
+	const body = items[0]?.json as unknown;
+	if (!Array.isArray(body)) return items;
+	return body.map((json) => ({ json: json as IDataObject }));
+};

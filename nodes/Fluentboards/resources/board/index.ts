@@ -134,7 +134,7 @@ export const boardFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'e.g. Website Launch',
-		displayOptions: { show: show(['create']) },
+		displayOptions: { show: show(['create', 'createWithTask']) },
 		routing: { send: { type: 'body', property: 'board.title' } },
 	},
 	{

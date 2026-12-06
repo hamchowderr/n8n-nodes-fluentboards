@@ -16,6 +16,7 @@ import {
 import {
 	addToBody,
 	dateParameter,
+	byName,
 	getManyFields,
 	idList,
 	idValue,
@@ -24,6 +25,14 @@ import {
 	outputFields,
 } from '../../shared/routing';
 import { fluentApiRequest, getPath } from '../../shared/transport';
+import {
+	TASK_EXTRA_OPERATIONS,
+	TASK_EXTRA_WITH_OUTPUT,
+	TASK_EXTRA_WITH_STAGE,
+	TASK_EXTRA_WITH_TASK,
+	taskExtraFields,
+	taskExtraOptions,
+} from './extras';
 
 const show = (operation: string[]) => ({ resource: ['task'], operation });
 const TASK_PATH = '/projects/{boardId}/tasks/{taskId}';
@@ -164,6 +173,7 @@ export const taskOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['task'] } },
 	options: [
+		...taskExtraOptions,
 		{
 			name: 'Add Assignees',
 			value: 'addAssignees',
@@ -340,7 +350,7 @@ export const taskOperations: INodeProperties = {
 				],
 			}),
 		},
-	],
+	].sort(byName),
 	default: 'create',
 };
 
@@ -359,7 +369,13 @@ const TASK_OPERATIONS = [
 	'unpin',
 	'update',
 ];
-const ALL_OPERATIONS = [...TASK_OPERATIONS, 'bulkAction', 'create', 'getAll'];
+const ALL_OPERATIONS = [
+	...TASK_OPERATIONS,
+	'bulkAction',
+	'create',
+	'getAll',
+	...TASK_EXTRA_OPERATIONS,
+];
 
 /** Parameters of Clone, Add/Remove Assignees, Bulk Action and Get Activities. */
 const extraFields: INodeProperties[] = [
@@ -542,9 +558,13 @@ export const taskFields: INodeProperties[] = [
 	{
 		...stageLocator,
 		displayName: 'Stage',
-		displayOptions: { show: show(['clone', 'create', 'move']) },
+		displayOptions: { show: show(['clone', 'create', 'move', ...TASK_EXTRA_WITH_STAGE]) },
 	},
-	{ ...taskLocator, displayOptions: { show: show(TASK_OPERATIONS) } },
+	{
+		...taskLocator,
+		displayOptions: { show: show([...TASK_OPERATIONS, ...TASK_EXTRA_WITH_TASK]) },
+	},
+	...taskExtraFields,
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -717,7 +737,7 @@ export const taskFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add Filter',
 		default: {},
-		displayOptions: { show: show(['getAll']) },
+		displayOptions: { show: show(['getAll', 'getTable']) },
 		options: [
 			{
 				displayName: 'Assignee Names or IDs',
@@ -827,6 +847,7 @@ export const taskFields: INodeProperties[] = [
 			'removeAssignees',
 			'unpin',
 			'update',
+			...TASK_EXTRA_WITH_OUTPUT,
 		]),
 	),
 ];

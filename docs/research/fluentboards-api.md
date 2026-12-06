@@ -156,12 +156,15 @@ Built 2026-12-05 (free plugin):
 | | Add Boards / Remove Board | `POST /admin/folders/{f}/add-board`, `remove-board`; the folder is read again for the output |
 | Report | Get Overview / Tasks / Activity | `GET /reports/overview`, `/reports/tasks`, `/reports/activity` |
 
-Next, in order (each its own issue):
+Built 2026-12-06 (free plugin, every free route that works on 2.4.0; 156 operations in total, PRs #28 to #37): the rest of Board, Stage, Task, Label, Comment and Member, plus new Dashboard, Notification, Webhook, Admin, AI and Import resources. Each operation's route is in its `routing` in `nodes/Fluentboards/resources/`, and the live check scripts are in the project files (`fluentboards/live-*-checks.js`).
 
-1. Subtask (Pro), Attachment (Pro, URL attachments only; no binary upload yet), Custom Field (Pro), Time Tracking (Pro).
-2. Task dependencies and recurring tasks (Pro).
-3. Member roles and invitations, roadmap and timesheet reports (Pro).
-4. Not planned: admin, AI, cloud storage, import/export, onboarding, public boards, MCP, license, notification settings, UI view settings.
+Free routes left out on purpose (2026-12-06):
+
+- Roadmap routes (14): need the Roadmap add-on. Public board routes (4): need a public board token, not an application password.
+- Documented but missing or broken on 2.4.0 (vendor report list): `GET/PUT /projects/{b}/public-access-settings` and `toggle-public-access` (no route), `GET /admin/mcp/config-snippet` (no route), `GET /projects/{b}/tasks/archived` (no route; `archived-tasks` is used), `GET /projects/user-admin-in-boards` (500, queries a `board_id` column `wp_fbs_relations` lacks).
+- `PUT /projects/{b}/update-stage/{s}`: documented as deprecated; Stage > Update uses `update-stage-property`.
+
+Next, in order (each its own issue): the 55 Pro routes (subtasks, attachments, custom fields, time tracking, templates, permissions, cloud storage), once a Pro licence is available.
 
 ## 6. Prior art
 
