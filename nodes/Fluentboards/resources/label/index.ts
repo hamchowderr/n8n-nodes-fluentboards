@@ -68,6 +68,30 @@ export const labelOperations: INodeProperties = {
 			}),
 		},
 		{
+			name: 'Get Many for Task',
+			value: 'getManyForTask',
+			action: 'Get labels of task',
+			description: 'List the labels on a task',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/projects/{boardId}/tasks/{taskId}/labels',
+				rootProperty: 'labels',
+				simplifyFields: LABEL_SIMPLE_FIELDS,
+			}),
+		},
+		{
+			name: 'Get Used',
+			value: 'getUsed',
+			action: 'Get labels used on tasks',
+			description: 'List the labels of a board that are on at least one task',
+			routing: operationRouting({
+				method: 'GET',
+				path: '/projects/{boardId}/labels/used-in-tasks',
+				rootProperty: 'labels',
+				simplifyFields: LABEL_SIMPLE_FIELDS,
+			}),
+		},
+		{
 			name: 'Remove From Task',
 			value: 'removeFromTask',
 			action: 'Remove label from task',
@@ -138,10 +162,22 @@ export const labelFields: INodeProperties[] = [
 	{
 		...boardLocator,
 		displayOptions: {
-			show: show(['addToTask', 'create', 'delete', 'getAll', 'removeFromTask', 'update']),
+			show: show([
+				'addToTask',
+				'create',
+				'delete',
+				'getAll',
+				'getManyForTask',
+				'getUsed',
+				'removeFromTask',
+				'update',
+			]),
 		},
 	},
-	{ ...taskLocator, displayOptions: { show: show(['addToTask', 'removeFromTask']) } },
+	{
+		...taskLocator,
+		displayOptions: { show: show(['addToTask', 'getManyForTask', 'removeFromTask']) },
+	},
 	{
 		...labelLocator,
 		displayOptions: { show: show(['addToTask', 'delete', 'removeFromTask', 'update']) },
@@ -177,6 +213,6 @@ export const labelFields: INodeProperties[] = [
 			},
 		],
 	},
-	...getManyFields(show(['getAll']), { paginated: false }),
-	...outputFields(show(['addToTask', 'create', 'getAll', 'update'])),
+	...getManyFields(show(['getAll', 'getManyForTask', 'getUsed']), { paginated: false }),
+	...outputFields(show(['addToTask', 'create', 'getAll', 'getManyForTask', 'getUsed', 'update'])),
 ];
