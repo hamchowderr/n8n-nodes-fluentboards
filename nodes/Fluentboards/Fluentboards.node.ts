@@ -10,6 +10,7 @@ import { notificationFields, notificationOperations } from './resources/notifica
 import { reportFields, reportOperations } from './resources/report';
 import { stageFields, stageOperations } from './resources/stage';
 import { taskFields, taskOperations } from './resources/task';
+import { webhookFields, webhookOperations } from './resources/webhook';
 
 export class Fluentboards implements INodeType {
 	description: INodeTypeDescription = {
@@ -56,6 +57,7 @@ export class Fluentboards implements INodeType {
 					{ name: 'Report', value: 'report' },
 					{ name: 'Stage', value: 'stage' },
 					{ name: 'Task', value: 'task' },
+					{ name: 'Webhook', value: 'webhook' },
 				],
 				default: 'task',
 			},
@@ -79,6 +81,8 @@ export class Fluentboards implements INodeType {
 			...reportFields,
 			folderOperations,
 			...folderFields,
+			webhookOperations,
+			...webhookFields,
 		],
 	};
 
