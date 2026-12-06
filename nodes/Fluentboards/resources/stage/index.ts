@@ -1,6 +1,18 @@
 import type { INodeProperties } from 'n8n-workflow';
 import { STAGE_SIMPLE_FIELDS, boardLocator, stageLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, outputFields, propertyUpdates } from '../../shared/routing';
+import {
+	byName,
+	getManyFields,
+	operationRouting,
+	outputFields,
+	propertyUpdates,
+} from '../../shared/routing';
+import {
+	STAGE_EXTRA_OPERATIONS,
+	STAGE_EXTRA_WITH_STAGE,
+	stageExtraFields,
+	stageExtraOptions,
+} from './extras';
 
 const show = (operation: string[]) => ({ resource: ['stage'], operation });
 const STAGE_PATH = '/projects/{boardId}/update-stage-property/{stageId}';
@@ -12,6 +24,7 @@ export const stageOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['stage'] } },
 	options: [
+		...stageExtraOptions,
 		{
 			name: 'Archive',
 			value: 'archive',
@@ -81,7 +94,7 @@ export const stageOperations: INodeProperties = {
 				],
 			}),
 		},
-	],
+	].sort(byName),
 	default: 'create',
 };
 
@@ -93,9 +106,15 @@ const statusOptions = [
 export const stageFields: INodeProperties[] = [
 	{
 		...boardLocator,
-		displayOptions: { show: show(['archive', 'create', 'getAll', 'restore', 'update']) },
+		displayOptions: {
+			show: show(['archive', 'create', 'getAll', 'restore', 'update', ...STAGE_EXTRA_OPERATIONS]),
+		},
 	},
-	{ ...stageLocator, displayOptions: { show: show(['archive', 'restore', 'update']) } },
+	{
+		...stageLocator,
+		displayOptions: { show: show(['archive', 'restore', 'update', ...STAGE_EXTRA_WITH_STAGE]) },
+	},
+	...stageExtraFields,
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -176,5 +195,5 @@ export const stageFields: INodeProperties[] = [
 		],
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
-	...outputFields(show(['archive', 'create', 'getAll', 'restore', 'update'])),
+	...outputFields(show(['archive', 'create', 'getAll', 'restore', 'update', ...STAGE_EXTRA_OPERATIONS])),
 ];
