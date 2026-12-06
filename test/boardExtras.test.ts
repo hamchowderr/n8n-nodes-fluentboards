@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { boardBackgroundBody, boardDuplicateBody } from '../nodes/Fluentboards/resources/board/extras';
+import {
+	boardBackgroundBody,
+	boardDuplicateBody,
+	boardOnboardBody,
+} from '../nodes/Fluentboards/resources/board/extras';
 import { context } from './support/context';
 
 describe('board extras', () => {
@@ -53,5 +57,22 @@ describe('board extras', () => {
 	it('names the missing colour field', async () => {
 		const { ctx } = context({ backgroundType: 'color', backgroundPaletteId: '', backgroundFill: '#fff' });
 		await expect(boardBackgroundBody.call(ctx, { url: '/x' })).rejects.toThrow(/'Palette ID'/);
+	});
+});
+
+describe('board onboarding', () => {
+	it('sends the board, stages, first task and FluentCRM choice', async () => {
+		const { ctx } = context({
+			title: 'Launch',
+			onboardStages: 'To Do, , Done',
+			firstTaskTitle: ' Plan ',
+			onboardOptions: { currency: 'USD', installFluentCrm: false },
+		});
+		expect((await boardOnboardBody.call(ctx, { url: '/x' })).body).toEqual({
+			board: { title: 'Launch', type: 'to-do', currency: 'USD' },
+			stages: [{ title: 'To Do' }, { title: 'Done' }],
+			withFluentCRM: 'no',
+			task: { title: 'Plan' },
+		});
 	});
 });

@@ -546,3 +546,13 @@ export function idList(context: IExecuteSingleFunctions, name: string, displayNa
 	}
 	return ids.map(Number);
 }
+
+/** postReceive: for routes that answer with a bare JSON array, returns one item per element. */
+export const splitArray: PostReceiveAction = async function (
+	this: IExecuteSingleFunctions,
+	items: INodeExecutionData[],
+): Promise<INodeExecutionData[]> {
+	const body = items[0]?.json as unknown;
+	if (!Array.isArray(body)) return items;
+	return body.map((json) => ({ json: json as IDataObject }));
+};
