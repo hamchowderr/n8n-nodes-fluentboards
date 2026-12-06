@@ -450,3 +450,60 @@ export function propertyUpdates(
 		return { ...requestOptions, body: last };
 	};
 }
+
+/** The 'Input Binary Field' parameter for upload operations. */
+export function binaryField(show: NonNullable<IDisplayOptions['show']>): INodeProperties {
+	return {
+		displayName: 'Input Binary Field',
+		name: 'binaryPropertyName',
+		type: 'string',
+		required: true,
+		default: 'data',
+		hint: 'The name of the input binary field containing the file to upload',
+		description: 'Name of the binary field of the input item that holds the file',
+		displayOptions: { show },
+	};
+}
+
+/**
+ * preSend factory for upload routes: sends the input item's binary file as a
+ * multipart form field, plus any `extra` text fields.
+ */
+export function binaryUpload(field = 'file', extra: IDataObject = {}): PreSendAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		const property = this.getNodeParameter('binaryPropertyName', 'data') as string;
+		const binary = this.helpers.assertBinaryData(property);
+		const buffer = await this.helpers.getBinaryDataBuffer(property);
+		const form = new FormData();
+		form.append(
+			field,
+			new Blob([new Uint8Array(buffer)], { type: binary.mimeType }),
+			binary.fileName ?? 'file',
+		);
+		for (const [key, value] of Object.entries(extra)) form.append(key, String(value));
+		const headers = { ...((requestOptions.headers as IDataObject) ?? {}) };
+		delete headers['Content-Type'];
+		return { ...requestOptions, body: form, headers: headers as IHttpRequestOptions['headers'] };
+	};
+}
+
+/** postReceive: turns a `{ key: value }` map into one item per entry. */
+export function mapToItems(keyName: string, valueName: string): PostReceiveAction {
+	return async function (
+		this: IExecuteSingleFunctions,
+		items: INodeExecutionData[],
+	): Promise<INodeExecutionData[]> {
+		const map = items[0]?.json ?? {};
+		return Object.entries(map).map(([key, value]) => ({
+			json: { [keyName]: key, [valueName]: value as IDataObject[keyof IDataObject] },
+		}));
+	};
+}
+
+/** Sorts operation options by name (the UX tests expect alphabetical order). */
+export function byName<T extends { name: string }>(a: T, b: T): number {
+	return a.name.localeCompare(b.name);
+}

@@ -5,11 +5,13 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 import { BOARD_SIMPLE_FIELDS, boardLocator } from '../../shared/descriptions';
+import { byName, getManyFields, operationRouting, outputFields } from '../../shared/routing';
 import {
-	getManyFields,
-	operationRouting,
-	outputFields,
-} from '../../shared/routing';
+	BOARD_EXTRA_OPERATIONS,
+	BOARD_EXTRA_WITH_BOARD,
+	boardExtraFields,
+	boardExtraOptions,
+} from './extras';
 
 const show = (operation: string[]) => ({ resource: ['board'], operation });
 const GET_PATH = '/projects/{boardId}';
@@ -31,6 +33,7 @@ export const boardOperations: INodeProperties = {
 	noDataExpression: true,
 	displayOptions: { show: { resource: ['board'] } },
 	options: [
+		...boardExtraOptions,
 		{
 			name: 'Archive',
 			value: 'archive',
@@ -111,15 +114,18 @@ export const boardOperations: INodeProperties = {
 				simplifyFields: BOARD_SIMPLE_FIELDS,
 			}),
 		},
-	],
+	].sort(byName),
 	default: 'create',
 };
 
 export const boardFields: INodeProperties[] = [
 	{
 		...boardLocator,
-		displayOptions: { show: show(['archive', 'delete', 'get', 'restore', 'update']) },
+		displayOptions: {
+			show: show(['archive', 'delete', 'get', 'restore', 'update', ...BOARD_EXTRA_WITH_BOARD]),
+		},
 	},
+	...boardExtraFields,
 	{
 		displayName: 'Title',
 		name: 'title',
@@ -265,5 +271,7 @@ export const boardFields: INodeProperties[] = [
 			},
 		],
 	},
-	...outputFields(show(['archive', 'create', 'get', 'getAll', 'restore', 'update'])),
+	...outputFields(
+		show(['archive', 'create', 'get', 'getAll', 'restore', 'update', ...BOARD_EXTRA_OPERATIONS]),
+	),
 ];
