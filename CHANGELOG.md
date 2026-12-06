@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 (2026-12-06)
+
+Covers every free FluentBoards REST endpoint that works on FluentBoards 2.4.0 (156 operations, up from 48).
+
+- New **Dashboard** resource: Get Tasks, Get/Save Tab Config, Get/Update View Settings, Search (tasks, boards, people), Get Options, Get Member Options, Get Board Options.
+- New **Notification** resource: Get Many, Get Unread, Get Unread Count, Mark as Read, Get/Update Settings, Get/Update Board Settings.
+- New **Webhook** resource: create, rename or update, list and delete incoming and outgoing webhooks.
+- New **Admin** resource: Get Modules, Get General Settings, Get Pages, Get MCP Status, Toggle MCP, Install MCP Adapter, Install Plugin.
+- New **AI** resource: Get/Save Settings, Get Models, Test Connection, Generate, Assist, Apply Suggestions.
+- New **Import** resource: Import File, Upload Chunk, Process.
+- **Board**: Create With First Task, Duplicate, Get Activities, Get Background Colors, Get Changes, Get Contacts, Get Currencies, Get Many by Contact, Get Many by Type, Get Menu Items, Get Pinned, Get Recent, Get Task Contacts, Pin, Unpin, Search, Set Background, Set Contact, Skip Onboarding, Update Properties, Upload Background.
+- **Stage**: Archive All Tasks, Get Archived, Get Task Positions, Move, Move All Tasks, Reorder, Sort Tasks, Toggle Public.
+- **Task**: Assign Yourself, Detach Yourself, Bulk Delete, Bulk Restore, Create From Image, Get Archived, Get Board Tasks, Get by Stage, Get Feed, Get Many by Contact, Get Stage, Get Stage Page, Get Table, Move to Next Stage, Remove Cover, Set Integration Type, Set Logo, Unlink Support Ticket, Update Dates, Upload Cover, Upload Description File.
+- **Label**: Get Many for Task, Get Used. **Comment**: Delete Reply, Toggle Private, Update Reply, Upload Image.
+- **Member**: Get, Get Activities, Get Assignees, Get Associated Users, Get Boards, Get Stats, Get Task Counts, Get Tasks, Update Display Name, Upload Photo.
+
 ## 0.2.0 (2026-12-05)
 
 - New **Member** resource: Add (as member or viewer), Get Many, Remove.
