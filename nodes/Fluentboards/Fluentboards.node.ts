@@ -5,6 +5,7 @@ import { commentFields, commentOperations } from './resources/comment';
 import { folderFields, folderOperations } from './resources/folder';
 import { labelFields, labelOperations } from './resources/label';
 import { memberFields, memberOperations } from './resources/member';
+import { notificationFields, notificationOperations } from './resources/notification';
 import { reportFields, reportOperations } from './resources/report';
 import { stageFields, stageOperations } from './resources/stage';
 import { taskFields, taskOperations } from './resources/task';
@@ -49,6 +50,7 @@ export class Fluentboards implements INodeType {
 					{ name: 'Folder', value: 'folder' },
 					{ name: 'Label', value: 'label' },
 					{ name: 'Member', value: 'member' },
+					{ name: 'Notification', value: 'notification' },
 					{ name: 'Report', value: 'report' },
 					{ name: 'Stage', value: 'stage' },
 					{ name: 'Task', value: 'task' },
@@ -67,6 +69,8 @@ export class Fluentboards implements INodeType {
 			...commentFields,
 			memberOperations,
 			...memberFields,
+			notificationOperations,
+			...notificationFields,
 			reportOperations,
 			...reportFields,
 			folderOperations,
