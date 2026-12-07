@@ -161,7 +161,8 @@ Built 2026-12-06 (free plugin, every free route that works on 2.4.0; 156 operati
 Free routes left out on purpose (2026-12-06):
 
 - Roadmap routes (14): need the Roadmap add-on. Public board routes (4): need a public board token, not an application password.
-- Documented but missing or broken on 2.4.0 (vendor report list): `GET/PUT /projects/{b}/public-access-settings` and `toggle-public-access` (no route), `GET /admin/mcp/config-snippet` (no route), `GET /projects/{b}/tasks/archived` (no route; `archived-tasks` is used), `GET /projects/user-admin-in-boards` (500, queries a `board_id` column `wp_fbs_relations` lacks).
+- Public access settings and toggle: Pro (FluentBoards support, 2026-12-07). `GET /projects/{b}/tasks/archived` is an alias of `archived-tasks`, which Task > Get Archived uses.
+- Documented but missing or broken on 2.4.0 (vendor report list): `GET /admin/mcp/config-snippet` (no route), `GET /projects/user-admin-in-boards` (500, queries a `board_id` column `wp_fbs_relations` lacks).
 - `PUT /projects/{b}/update-stage/{s}`: documented as deprecated; Stage > Update uses `update-stage-property`.
 
 Next, in order (each its own issue): the 55 Pro routes (subtasks, attachments, custom fields, time tracking, templates, permissions, cloud storage), once a Pro licence is available.
