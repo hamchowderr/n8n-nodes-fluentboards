@@ -600,7 +600,7 @@ export const boardExtraFields: INodeProperties[] = [
 		type: 'dateTime',
 		default: '',
 		description:
-			"Return changes after this time, in the site's time zone. Leave empty for the last 60 seconds. Use 'synced_at' from the previous run.",
+			"Return changes after this time, in the site's time zone, at most 24 hours ago. Leave empty for the last 60 seconds. Use 'synced_at' from the previous run.",
 		displayOptions: { show: show(['getChanges']) },
 		routing: {
 			send: {
