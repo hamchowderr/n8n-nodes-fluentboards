@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-08)
+
+Changes asked for in n8n's verification review. They ship as **node version 2**, the default for new nodes. Workflows that use version 1 keep running unchanged.
+
+- **Task > Get Stage Page** has Return All and Limit. The node follows FluentBoards' page cursor for you; Page Size, Direction and Cursor are gone.
+- Optional settings moved into **Options** or **Filters**: Board Get Changes, Stage Get Task Positions, Task Get Board Tasks / Get by Stage / Get Stage Page / Get Table / Get Archived / Get Feed / Get Activities / Bulk Action, Comment Update Reply, Member Add / Get Tasks / Get Task Counts, Notification Get Many, Dashboard Get Options / Get Member Options, Webhook Get Many Incoming / Outgoing, Label Create, Import Process, and AI Assist / Apply Suggestions / Test Connection.
+- **Dashboard > Get Options** shows **Board ID** only for the selectors that need it. **AI > Generate** shows **Text** for rework actions and **Prompt** for Write and Custom.
+- The Folder and Trigger notices are gone. The same notes are in the operation descriptions and the README.
+
 ## 0.3.0 (2026-12-06)
 
 Covers every free FluentBoards REST endpoint that works on FluentBoards 2.4.0 (156 operations, up from 48).
