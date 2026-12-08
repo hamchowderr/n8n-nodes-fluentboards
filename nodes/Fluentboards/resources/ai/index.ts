@@ -6,7 +6,15 @@ import type {
 } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 import { TASK_SIMPLE_FIELDS, boardLocator, priorityOptions, taskLocator } from '../../shared/descriptions';
-import { idList, operationRouting, outputFields } from '../../shared/routing';
+import {
+	FROM_V2,
+	V1_ONLY,
+	idList,
+	moveOptional,
+	operationRouting,
+	optionalParameter,
+	outputFields,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['ai'], operation });
 const TASK = '/projects/{boardId}/tasks/{taskId}';
@@ -33,8 +41,8 @@ export async function aiProviderBody(
 ): Promise<IHttpRequestOptions> {
 	const settings: IDataObject = { provider: this.getNodeParameter('provider') as string };
 	if (this.getNodeParameter('operation') === 'testConnection') {
-		settings.model = this.getNodeParameter('model', 'auto') as string;
-		const key = this.getNodeParameter('apiKey', '') as string;
+		settings.model = (optionalParameter(this, 'model', 'options', 'auto') as string) || 'auto';
+		const key = optionalParameter(this, 'apiKey', 'options', '') as string;
 		if (key) settings.api_key = key;
 	}
 	return { ...requestOptions, body: { settings } };
@@ -46,9 +54,22 @@ export async function aiGenerateBody(
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
 	const options = (this.getNodeParameter('generateOptions', {}) as IDataObject) ?? {};
-	const body: IDataObject = { action: this.getNodeParameter('generateAction') as string };
-	const content = this.getNodeParameter('content', '') as string;
-	const prompt = this.getNodeParameter('prompt', '') as string;
+	const action = this.getNodeParameter('generateAction') as string;
+	const body: IDataObject = { action };
+	let content: string;
+	let prompt: string;
+	if (this.getNode().typeVersion >= 2) {
+		// Write and Custom take 'Prompt' plus optional text; every other action takes 'Text'.
+		const fromPrompt = PROMPT_ACTIONS.includes(action);
+		content = fromPrompt
+			? ((options.text as string) ?? '')
+			: (this.getNodeParameter('content', '') as string);
+		prompt = fromPrompt ? (this.getNodeParameter('prompt', '') as string) : '';
+	} else {
+		content =
+			(this.getNodeParameter('content', '') as string) || ((options.text as string) ?? '');
+		prompt = this.getNodeParameter('prompt', '') as string;
+	}
 	if (content) body.content = content;
 	if (prompt) body.prompt = prompt;
 	if (options.tone) body.tone = options.tone;
@@ -63,21 +84,25 @@ export async function aiApplyBody(
 	this: IExecuteSingleFunctions,
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
-	const labels = this.getNodeParameter('labelIds', []) as unknown[];
-	const priority = this.getNodeParameter('applyPriority', '') as string;
+	const v2 = this.getNode().typeVersion >= 2;
+	const labelPath = v2 ? 'options.labelIds' : 'labelIds';
+	const labels = this.getNodeParameter(labelPath, []) as unknown[];
+	const priority = optionalParameter(this, 'applyPriority', 'options', '') as string;
 	const body: IDataObject = {};
 	if (Array.isArray(labels) && labels.length > 0) {
-		body.label_ids = idList(this, 'labelIds', 'Label Names or IDs');
+		body.label_ids = idList(this, labelPath, 'Label Names or IDs');
 	}
 	if (priority) body.priority = priority;
 	if (Object.keys(body).length === 0) {
 		throw new NodeOperationError(this.getNode(), `Nothing to apply [item ${this.getItemIndex()}]`, {
-			description: "Choose labels in 'Label Names or IDs', a 'Priority', or both.",
+			description: "Add 'Label Names or IDs', 'Priority', or both.",
 			itemIndex: this.getItemIndex(),
 		});
 	}
 	return { ...requestOptions, body };
 }
+
+const PROMPT_ACTIONS = ['write', 'custom'];
 
 const providerOptions = [
 	{ name: 'Claude', value: 'claude' },
@@ -194,13 +219,14 @@ export const aiOperations: INodeProperties = {
 	default: 'generate',
 };
 
-export const aiFields: INodeProperties[] = [
+export const aiFields: INodeProperties[] = moveOptional([
 	{ ...boardLocator, displayOptions: { show: show(['applySuggestions', 'assist']) } },
 	{ ...taskLocator, displayOptions: { show: show(['applySuggestions', 'assist']) } },
 	{
 		displayName: 'Action',
 		name: 'assistAction',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Suggest Labels and Priority', value: 'suggestions' },
 			{ name: 'Suggest Subtasks', value: 'subtasks' },
@@ -217,7 +243,8 @@ export const aiFields: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: 'e.g. Bug, Feature, Docs',
-		description: 'Comma-separated label titles the AI may pick from',
+		description:
+			"Comma-separated label titles the AI may pick from. Used by the 'Suggest Labels and Priority' action.",
 		displayOptions: { show: { ...show(['assist']), assistAction: ['suggestions'] } },
 		routing: {
 			send: {
@@ -253,6 +280,7 @@ export const aiFields: INodeProperties[] = [
 		displayName: 'Action',
 		name: 'generateAction',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Custom', value: 'custom', description: "Follow the instruction in 'Prompt'" },
 			{ name: 'Expand', value: 'expand' },
@@ -274,7 +302,7 @@ export const aiFields: INodeProperties[] = [
 		typeOptions: { rows: 4 },
 		default: '',
 		description: 'Text to rework (up to 12,000 characters). Needed for every action except Write and Custom.',
-		displayOptions: { show: show(['generate']) },
+		displayOptions: { show: { ...show(['generate']), '@version': V1_ONLY } },
 	},
 	{
 		displayName: 'Prompt',
@@ -284,7 +312,33 @@ export const aiFields: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. Write acceptance criteria for a login page',
 		description: 'Instruction for Write and Custom (up to 2,000 characters)',
-		displayOptions: { show: show(['generate']) },
+		displayOptions: { show: { ...show(['generate']), '@version': V1_ONLY } },
+	},
+	{
+		displayName: 'Text',
+		name: 'content',
+		type: 'string',
+		required: true,
+		typeOptions: { rows: 4 },
+		default: '',
+		description: 'Text to rework (up to 12,000 characters)',
+		displayOptions: {
+			show: { ...show(['generate']), '@version': FROM_V2 },
+			hide: { generateAction: PROMPT_ACTIONS },
+		},
+	},
+	{
+		displayName: 'Prompt',
+		name: 'prompt',
+		type: 'string',
+		required: true,
+		typeOptions: { rows: 2 },
+		default: '',
+		placeholder: 'e.g. Write acceptance criteria for a login page',
+		description: 'What to write, or what to do with the text (up to 2,000 characters)',
+		displayOptions: {
+			show: { ...show(['generate']), generateAction: PROMPT_ACTIONS, '@version': FROM_V2 },
+		},
 	},
 	{
 		displayName: 'Options',
@@ -309,6 +363,14 @@ export const aiFields: INodeProperties[] = [
 				description: 'Task title the text is for, as context',
 			},
 			{
+				displayName: 'Text',
+				name: 'text',
+				type: 'string',
+				typeOptions: { rows: 4 },
+				default: '',
+				description: "Text for Write and Custom to work from (up to 12,000 characters). Other actions use 'Text' above.",
+			},
+			{
 				displayName: 'Tone',
 				name: 'tone',
 				type: 'string',
@@ -322,6 +384,7 @@ export const aiFields: INodeProperties[] = [
 		displayName: 'Provider',
 		name: 'provider',
 		type: 'options',
+		required: true,
 		options: providerOptions,
 		default: 'claude',
 		description: 'AI provider',
@@ -394,4 +457,8 @@ export const aiFields: INodeProperties[] = [
 		],
 	},
 	...outputFields(show(OUTPUT_OPERATIONS)),
-];
+], [
+	{ collection: 'options', resource: 'ai', operations: ['assist'], names: ['labelChoices'] },
+	{ collection: 'options', resource: 'ai', operations: ['applySuggestions'], names: ['labelIds', 'applyPriority'] },
+	{ collection: 'options', resource: 'ai', operations: ['testConnection'], names: ['model', 'apiKey'] },
+]);

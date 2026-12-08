@@ -5,7 +5,7 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 import { BOARD_SIMPLE_FIELDS, boardLocator } from '../../shared/descriptions';
-import { byName, getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { byName, getManyFields, moveOptional, operationRouting, outputFields } from '../../shared/routing';
 import {
 	BOARD_EXTRA_OPERATIONS,
 	BOARD_EXTRA_WITH_BOARD,
@@ -118,7 +118,7 @@ export const boardOperations: INodeProperties = {
 	default: 'create',
 };
 
-export const boardFields: INodeProperties[] = [
+export const boardFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: {
@@ -274,4 +274,7 @@ export const boardFields: INodeProperties[] = [
 	...outputFields(
 		show(['archive', 'create', 'get', 'getAll', 'restore', 'update', ...BOARD_EXTRA_OPERATIONS]),
 	),
-];
+], [
+	{ collection: 'options', resource: 'board', operations: ['getChanges'], names: ['since', 'includeArchived'] },
+	{ collection: 'filters', resource: 'board', operations: ['search'], names: ['searchInput'] },
+]);

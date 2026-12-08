@@ -68,7 +68,7 @@ export const folderOperations: INodeProperties = {
 			name: 'Add Boards',
 			value: 'addBoards',
 			action: 'Add boards to folder',
-			description: 'Move boards into a folder; each board leaves any folder it was in',
+			description: 'Move boards into a folder; each board leaves any folder it was in. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({
 				method: 'POST',
 				path: `${FOLDER_PATH}/add-board`,
@@ -81,7 +81,7 @@ export const folderOperations: INodeProperties = {
 			name: 'Create',
 			value: 'create',
 			action: 'Create folder',
-			description: 'Add a folder to group boards in the board list',
+			description: 'Add a folder to group boards in the board list. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({
 				method: 'POST',
 				path: '/admin/folders',
@@ -94,14 +94,14 @@ export const folderOperations: INodeProperties = {
 			name: 'Delete',
 			value: 'delete',
 			action: 'Delete folder',
-			description: 'Permanently remove a folder; its boards are kept',
+			description: 'Permanently remove a folder; its boards are kept. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({ method: 'DELETE', path: FOLDER_PATH, deleted: true }),
 		},
 		{
 			name: 'Get',
 			value: 'get',
 			action: 'Get folder',
-			description: 'Retrieve a folder with the IDs of its boards',
+			description: 'Retrieve a folder with the IDs of its boards. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({
 				method: 'GET',
 				path: FOLDER_PATH,
@@ -114,7 +114,7 @@ export const folderOperations: INodeProperties = {
 			name: 'Get Many',
 			value: 'getAll',
 			action: 'Get many folders',
-			description: 'List the folders you can see, newest first',
+			description: 'List the folders you can see, newest first. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({
 				method: 'GET',
 				path: '/admin/folders',
@@ -126,7 +126,7 @@ export const folderOperations: INodeProperties = {
 			name: 'Remove Board',
 			value: 'removeBoard',
 			action: 'Remove board from folder',
-			description: 'Take a board out of a folder; the board is kept',
+			description: 'Take a board out of a folder; the board is kept. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({
 				method: 'POST',
 				path: `${FOLDER_PATH}/remove-board`,
@@ -139,7 +139,7 @@ export const folderOperations: INodeProperties = {
 			name: 'Update',
 			value: 'update',
 			action: 'Update folder',
-			description: 'Rename a folder',
+			description: 'Rename a folder. Needs a WordPress or FluentBoards admin.',
 			routing: operationRouting({
 				method: 'PUT',
 				path: FOLDER_PATH,
@@ -152,13 +152,6 @@ export const folderOperations: INodeProperties = {
 };
 
 export const folderFields: INodeProperties[] = [
-	{
-		displayName: 'Folders need a WordPress administrator or a FluentBoards admin',
-		name: 'folderNotice',
-		type: 'notice',
-		default: '',
-		displayOptions: { show: { resource: ['folder'] } },
-	},
 	{
 		...folderLocator,
 		displayOptions: { show: show(['addBoards', 'delete', 'get', 'removeBoard', 'update']) },

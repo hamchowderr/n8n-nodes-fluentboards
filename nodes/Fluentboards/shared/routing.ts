@@ -171,6 +171,9 @@ export function unwrap(path: string): PostReceiveAction {
 /** Values of the 'Output' parameter. */
 export type OutputMode = 'simplified' | 'raw' | 'selected';
 
+/** The postReceive functions made by `shapeOutput`, so a paginator can run them last. */
+const shapeActions = new WeakSet<object>();
+
 function pick(json: IDataObject, fields: string[]): IDataObject {
 	const out: IDataObject = {};
 	for (const field of fields) {
@@ -184,7 +187,7 @@ function pick(json: IDataObject, fields: string[]): IDataObject {
  * 'selected' keeps the fields listed in 'Fields' plus `id`, 'raw' keeps all.
  */
 export function shapeOutput(fields: string[]): PostReceiveAction {
-	return async function (
+	const shape = async function (
 		this: IExecuteSingleFunctions,
 		items: INodeExecutionData[],
 	): Promise<INodeExecutionData[]> {
@@ -200,6 +203,8 @@ export function shapeOutput(fields: string[]): PostReceiveAction {
 		}
 		return items.map((item) => ({ ...item, json: pick(item.json, keep) }));
 	};
+	shapeActions.add(shape);
+	return shape;
 }
 
 /** postReceive: replaces the response with `{ deleted: true }` (n8n UX guidelines). */
@@ -336,6 +341,7 @@ export function outputFields(show: NonNullable<IDisplayOptions['show']>): INodeP
 			displayName: 'Fields',
 			name: 'outputFields',
 			type: 'string',
+			required: true,
 			displayOptions: { show: { ...show, output: ['selected'] } },
 			default: '',
 			placeholder: 'e.g. title, status, due_at',
@@ -556,3 +562,176 @@ export const splitArray: PostReceiveAction = async function (
 	if (!Array.isArray(body)) return items;
 	return body.map((json) => ({ json: json as IDataObject }));
 };
+
+/** Shows a parameter in node version 1 only (kept so saved v1 workflows keep working). */
+export const V1_ONLY = [1];
+/** Shows a parameter from node version 2 on. */
+export const FROM_V2 = [{ _cnd: { gte: 2 } }];
+
+/** The version 1 copies of parameters that version 2 moved into a collection. */
+export function legacyV1(fields: INodeProperties[]): INodeProperties[] {
+	return fields.map((field) => ({
+		...field,
+		displayOptions: {
+			...field.displayOptions,
+			show: { ...field.displayOptions?.show, '@version': V1_ONLY },
+		},
+	}));
+}
+
+/** A version 2 'Options' or 'Filters' collection holding optional parameters. */
+export function optionalCollection(
+	name: 'options' | 'filters',
+	show: NonNullable<IDisplayOptions['show']>,
+	fields: INodeProperties[],
+): INodeProperties {
+	return {
+		displayName: name === 'filters' ? 'Filters' : 'Options',
+		name,
+		type: 'collection',
+		placeholder: name === 'filters' ? 'Add Filter' : 'Add Option',
+		default: {},
+		displayOptions: { show: { ...show, '@version': FROM_V2 } },
+		options: fields
+			.map((source) => {
+				const field = { ...source };
+				delete field.displayOptions;
+				delete field.required;
+				return field;
+			})
+			.sort((a, b) => a.displayName.localeCompare(b.displayName)),
+	};
+}
+
+/**
+ * Reads an optional parameter: from version 2 it sits in the `collection`
+ * ('Options' or 'Filters'), in version 1 at the top level under `name`.
+ */
+export function optionalParameter(
+	context: IExecuteSingleFunctions,
+	name: string,
+	collection: 'options' | 'filters',
+	fallback: unknown,
+): unknown {
+	if (context.getNode().typeVersion >= 2) {
+		const values = (context.getNodeParameter(collection, {}) as IDataObject) ?? {};
+		return values[name] ?? fallback;
+	}
+	return context.getNodeParameter(name, fallback);
+}
+
+/**
+ * Pagination for routes that page by a position cursor (`limit`, `cursor`,
+ * `cursor_id`, `direction`): reads pages of up to `maxPage` until 'Limit'
+ * records or the last page. 'Output' shaping runs once at the end, because the
+ * next cursor comes from each page's last raw record.
+ */
+export function cursorPaginate(maxPage = 100) {
+	return async function (
+		this: IExecutePaginationFunctions,
+		requestData: DeclarativeRestApiSettings.ResultOptions,
+	): Promise<INodeExecutionData[]> {
+		const returnAll = this.getNodeParameter('returnAll', false) as boolean;
+		const limit = returnAll ? Number.POSITIVE_INFINITY : (this.getNodeParameter('limit', 50) as number);
+		const shapes: PostReceiveAction[] = [];
+		const postReceive = requestData.postReceive.map((step) => ({
+			...step,
+			actions: step.actions.filter((action) => {
+				if (!shapeActions.has(action as object)) return true;
+				shapes.push(action);
+				return false;
+			}),
+		}));
+		let results: INodeExecutionData[] = [];
+		let cursor: IDataObject = {};
+		// n8n post-processes each page with the request data it handed us, not
+		// the copy we pass back, so the shaping is switched off on that object.
+		const original = requestData.postReceive;
+		requestData.postReceive = postReceive;
+		try {
+			while (results.length < limit) {
+				const size = Math.min(maxPage, limit - results.length);
+				const page = await this.makeRoutingRequest({
+					...requestData,
+					options: {
+						...requestData.options,
+						qs: { ...(requestData.options.qs ?? {}), limit: size, direction: 'next', ...cursor },
+					},
+				});
+				results.push(...page);
+				const last = page[page.length - 1]?.json;
+				if (page.length < size || last?.position === undefined) break;
+				cursor = { cursor: last.position as number, cursor_id: last.id as number };
+			}
+		} finally {
+			requestData.postReceive = original;
+		}
+		if (Number.isFinite(limit)) results = results.slice(0, limit);
+		for (const shape of shapes) {
+			if (typeof shape === 'function') {
+				results = await shape.call(this, results, {
+					body: {},
+					headers: {},
+					statusCode: 200,
+				});
+			}
+		}
+		return results;
+	};
+}
+
+/** Optional parameters of some operations that version 2 groups in one collection. */
+export interface OptionalGroup {
+	/** The version 2 collection, or null when version 2 drops the parameters. */
+	collection: 'options' | 'filters' | null;
+	resource: string;
+	operations: string[];
+	names: string[];
+}
+
+/**
+ * Version 2 layout (n8n review): optional parameters move from the top level
+ * into an 'Options' or 'Filters' collection. The top-level copies stay for
+ * version 1 so saved workflows keep their values.
+ */
+export function moveOptional(fields: INodeProperties[], groups: OptionalGroup[]): INodeProperties[] {
+	const matches = (field: INodeProperties, group: OptionalGroup) => {
+		const show = field.displayOptions?.show ?? {};
+		const operations = (show.operation ?? []) as string[];
+		return (
+			group.names.includes(field.name) &&
+			((show.resource ?? []) as string[]).includes(group.resource) &&
+			operations.some((operation) => group.operations.includes(operation))
+		);
+	};
+	const moved = new Set<INodeProperties>();
+	const result: INodeProperties[] = [];
+	const added = new Set<OptionalGroup>();
+	for (const field of fields) {
+		const owning = groups.filter((group) => matches(field, group));
+		if (owning.length === 0) {
+			result.push(field);
+			continue;
+		}
+		moved.add(field);
+		result.push(...legacyV1([field]));
+		for (const group of owning) {
+			if (added.has(group) || group.collection === null) continue;
+			added.add(group);
+			const members = fields.filter((candidate) => matches(candidate, group));
+			result.push(
+				optionalCollection(
+					group.collection,
+					{ resource: [group.resource], operation: group.operations },
+					members,
+				),
+			);
+		}
+	}
+	for (const group of groups) {
+		if (!fields.some((field) => matches(field, group))) {
+			throw new Error(`moveOptional: nothing matched ${group.resource} ${group.names.join(',')}`);
+		}
+	}
+	return result;
+}

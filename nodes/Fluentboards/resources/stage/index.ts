@@ -6,6 +6,7 @@ import {
 	operationRouting,
 	outputFields,
 	propertyUpdates,
+	moveOptional,
 } from '../../shared/routing';
 import {
 	STAGE_EXTRA_OPERATIONS,
@@ -103,7 +104,7 @@ const statusOptions = [
 	{ name: 'Open', value: 'open' },
 ];
 
-export const stageFields: INodeProperties[] = [
+export const stageFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: {
@@ -196,4 +197,6 @@ export const stageFields: INodeProperties[] = [
 	},
 	...getManyFields(show(['getAll']), { paginated: false }),
 	...outputFields(show(['archive', 'create', 'getAll', 'restore', 'update', ...STAGE_EXTRA_OPERATIONS])),
-];
+], [
+	{ collection: 'options', resource: 'stage', operations: ['getTaskPositions'], names: ['positionTaskId'] },
+]);

@@ -56,13 +56,6 @@ export class FluentboardsTrigger implements INodeType {
 		],
 		properties: [
 			{
-				displayName:
-					'FluentBoards sends webhooks only when FluentBoards Pro is active. The node registers the webhook on the site when the workflow is activated and removes it when the workflow is deactivated.',
-				name: 'proNotice',
-				type: 'notice',
-				default: '',
-			},
-			{
 				displayName: 'Trigger On',
 				name: 'events',
 				type: 'multiOptions',

@@ -10,7 +10,9 @@ import { TASK_SIMPLE_FIELDS } from '../../shared/descriptions';
 import {
 	binaryField,
 	binaryUpload,
+	cursorPaginate,
 	dateParameter,
+	FROM_V2,
 	getManyFields,
 	idList,
 	idToQuery,
@@ -238,7 +240,7 @@ export const taskExtraOptions: INodePropertyOptions[] = [
 		value: 'getStagePage',
 		action: 'Get page of tasks in stage',
 		description:
-			"Page through one stage's tasks by position. Pass the last task's 'position' as 'Cursor' for the next page.",
+			"List one stage's tasks in board order, page by page",
 		routing: operationRouting({
 			method: 'GET',
 			path: `${BOARD}/tasks/stage-page`,
@@ -408,6 +410,24 @@ export const taskExtraFields: INodeProperties[] = [
 		displayOptions: { show: show(['getManyByContact']) },
 	},
 	includeArchived(['getBoardTasks', 'getByStage', 'getStagePage']),
+	{
+		displayName: 'Return All',
+		name: 'returnAll',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return all results or only up to a given limit',
+		displayOptions: { show: { ...show(['getStagePage']), '@version': FROM_V2 } },
+		routing: { send: { paginate: true }, operations: { pagination: cursorPaginate() } },
+	},
+	{
+		displayName: 'Limit',
+		name: 'limit',
+		type: 'number',
+		typeOptions: { minValue: 1 },
+		default: 50,
+		description: 'Max number of results to return',
+		displayOptions: { show: { ...show(['getStagePage']), returnAll: [false], '@version': FROM_V2 } },
+	},
 	{
 		displayName: 'Page Size',
 		name: 'pageSize',

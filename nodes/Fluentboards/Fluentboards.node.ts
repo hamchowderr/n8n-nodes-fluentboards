@@ -24,7 +24,8 @@ export class Fluentboards implements INodeType {
 			dark: 'file:../../icons/fluentboards.dark.svg',
 		},
 		group: ['transform'],
-		version: 1,
+		version: [1, 2],
+		defaultVersion: 2,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
 			'Manage boards, stages, tasks, labels, comments, members, folders, reports, notifications, webhooks, AI and imports in FluentBoards',

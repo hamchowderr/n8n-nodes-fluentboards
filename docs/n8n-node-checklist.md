@@ -72,9 +72,9 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 | D5 | When the object is inside the resource, name it ("Get Notes", "Add Tags"). | ux-guidelines | review | ✅ |
 | D6 | Single-record pickers use a Resource Locator, default mode `list` (with a searchable `listSearch` method), plus an ID mode (and URL mode if the service has record URLs). Accept extra input gracefully (a full URL, an email). | ux-guidelines, node-ui-design, node-ui-elements | test, review | ✅ |
 | D7 | Reuse one internal name per concept across operations (`boardId`, `taskId`, …), shown with `displayOptions` so only one is visible at a time. | code-standards | review | ✅ |
-| D8 | Required fields shown up front, most important first, broad to narrow. Optional fields under an "Additional Fields" / "Update Fields" collection, alphabetical, with defaults stated in the description. | node-ui-design, standard-parameters | test, review | ✅ |
+| D8 | Required fields shown up front, most important first, broad to narrow. Optional fields under an "Additional Fields" / "Update Fields" collection, alphabetical, with defaults stated in the description. | node-ui-design, standard-parameters | test, review | ✅ Node v2 (n8n review 2026-12-08): every optional field sits in an Options or Filters collection; fields needed only in some cases are `required` and shown with displayOptions; `test/version2.test.ts` fails on any optional top-level field. |
 | D9 | No optional top-level JSON fields; use typed parameters in a collection. JSON inputs accept both typed JSON and an expression. | lint `open-ended-node-fields`, node-ui-design | lint-warn | ✅ |
-| D10 | Get Many has `Return All` (boolean) and `Limit` (shown when Return All is off, `maxResults`), handles pagination, and outputs one item per record. Sorting, if offered, sits in its own collection below "Options". | `.agents/nodes.md`, ux-guidelines | test | ✅ |
+| D10 | Get Many has `Return All` (boolean) and `Limit` (shown when Return All is off, `maxResults`), handles pagination, and outputs one item per record. Sorting, if offered, sits in its own collection below "Options". | `.agents/nodes.md`, ux-guidelines | test | ✅ Includes cursor-paged Task > Get Stage Page (node v2). |
 | D11 | Responses with more than 10 fields get `Simplify` (boolean), description exactly "Whether to return a simplified version of the response instead of the raw data", at most 10 fields, most used first, flattened. | ux-guidelines, node-ui-design | test | ✅ met by the `Output` option (D12): Simplified keeps at most 10 fields, most used first, on every resource |
 | D12 | AI tools (`usableAsTool`) with large outputs: an `Output` option (Simplified, Raw, Selected fields, always including the ID) is recommended. | ux-guidelines | review | ✅ `Output` (Simplified default, Raw, Selected Fields + ID) on every record-returning operation; `test/operations.test.ts` enforces it |
 | D13 | Delete returns a single item `{ "deleted": true }`. | ux-guidelines | test | ✅ |
@@ -98,7 +98,7 @@ Versions this list was checked against: `@n8n/node-cli` 1.4.1, `@n8n/eslint-plug
 | E8 | Hints are at most 120 characters; longer text goes in the description. | lint `hint-max-length` | lint-warn | ✅ |
 | E9 | No emoji in option names. | lint `no-emoji-in-options` | lint | ✅ |
 | E10 | Dropdown options sorted alphabetically, default is the most used option, use "All" not "*". | node-ui-design | test | ✅ |
-| E11 | Info boxes (`notice`) only for essential information. | node-ui-design | review | ✅ |
+| E11 | Info boxes (`notice`) only for essential information. | node-ui-design | review | ✅ None left (n8n review 2026-12-08): setup and Pro notes are in the README and descriptions. |
 | E12 | English only: UI, errors, README. | verification-guidelines | review | ✅ |
 
 ## F. Credentials

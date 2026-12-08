@@ -1,6 +1,6 @@
 import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
 import { MEMBER_SIMPLE_FIELDS, boardLocator } from '../../shared/descriptions';
-import { byName, getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { byName, getManyFields, operationRouting, outputFields, moveOptional, optionalParameter } from '../../shared/routing';
 import {
 	MEMBER_EXTRA_OPERATIONS,
 	memberExtraFields,
@@ -17,7 +17,7 @@ export async function memberAddBody(
 	const body: Record<string, number | string> = {
 		memberId: this.getNodeParameter('wpUserId') as number,
 	};
-	if (this.getNodeParameter('viewerOnly', false) === true) body.isViewerOnly = 'yes';
+	if (optionalParameter(this, 'viewerOnly', 'options', false) === true) body.isViewerOnly = 'yes';
 	return { ...requestOptions, body };
 }
 
@@ -69,7 +69,7 @@ export const memberOperations: INodeProperties = {
 	default: 'getAll',
 };
 
-export const memberFields: INodeProperties[] = [
+export const memberFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: { show: show(['add', 'getAll', 'getAssignees', 'remove']) },
@@ -112,4 +112,8 @@ export const memberFields: INodeProperties[] = [
 			...MEMBER_EXTRA_OPERATIONS,
 		]),
 	),
-];
+], [
+	{ collection: 'options', resource: 'member', operations: ['add'], names: ['viewerOnly'] },
+	{ collection: 'options', resource: 'member', operations: ['getTasks'], names: ['orderBy', 'order', 'boardIds'] },
+	{ collection: 'options', resource: 'member', operations: ['getTaskCounts'], names: ['boardIds'] },
+]);

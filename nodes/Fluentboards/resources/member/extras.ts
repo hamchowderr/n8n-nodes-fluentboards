@@ -11,7 +11,13 @@ import {
 	MEMBER_SIMPLE_FIELDS,
 	TASK_SIMPLE_FIELDS,
 } from '../../shared/descriptions';
-import { binaryField, binaryUpload, getManyFields, operationRouting } from '../../shared/routing';
+import {
+	binaryField,
+	binaryUpload,
+	getManyFields,
+	operationRouting,
+	optionalParameter,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['member'], operation });
 const MEMBER = '/member/{profileUserId}';
@@ -21,7 +27,7 @@ export async function memberBoardFilter(
 	this: IExecuteSingleFunctions,
 	requestOptions: IHttpRequestOptions,
 ): Promise<IHttpRequestOptions> {
-	const raw = String(this.getNodeParameter('boardIds', '') ?? '');
+	const raw = String(optionalParameter(this, 'boardIds', 'options', '') ?? '');
 	const boardIds = raw
 		.split(',')
 		.map((id) => id.trim())
@@ -187,6 +193,7 @@ export const memberExtraFields: INodeProperties[] = [
 		displayName: 'Tab',
 		name: 'taskType',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Assigned', value: 'assigned' },
 			{ name: 'Completed', value: 'completed' },

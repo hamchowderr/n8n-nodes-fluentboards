@@ -10,11 +10,13 @@ import { ACTIVITY_SIMPLE_FIELDS, BOARD_SIMPLE_FIELDS } from '../../shared/descri
 import {
 	binaryField,
 	binaryUpload,
+	FROM_V2,
 	getManyFields,
 	mapToItems,
 	operationRouting,
 	refetch,
 	splitArray,
+	V1_ONLY,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['board'], operation });
@@ -401,7 +403,17 @@ export const boardExtraFields: INodeProperties[] = [
 		default: '',
 		placeholder: 'e.g. Plan the launch',
 		description: 'Title of a task to add to the first stage. Leave empty for none.',
-		displayOptions: { show: show(['createWithTask']) },
+		displayOptions: { show: { ...show(['createWithTask']), '@version': V1_ONLY } },
+	},
+	{
+		displayName: 'First Task Title',
+		name: 'firstTaskTitle',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'e.g. Plan the launch',
+		description: 'Title of the task to add to the first stage',
+		displayOptions: { show: { ...show(['createWithTask']), '@version': FROM_V2 } },
 	},
 	{
 		displayName: 'Additional Fields',
@@ -489,6 +501,7 @@ export const boardExtraFields: INodeProperties[] = [
 		displayName: 'Type',
 		name: 'boardType',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Roadmap', value: 'roadmap' },
 			{ name: 'To-Do', value: 'to-do' },
@@ -521,6 +534,7 @@ export const boardExtraFields: INodeProperties[] = [
 		displayName: 'Background',
 		name: 'backgroundType',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Color or Gradient', value: 'color' },
 			{ name: 'None', value: 'reset' },
@@ -574,6 +588,7 @@ export const boardExtraFields: INodeProperties[] = [
 		displayName: 'Roadmap Page ID',
 		name: 'pageId',
 		type: 'number',
+		required: true,
 		default: 0,
 		description: 'ID of the WordPress page that shows the roadmap. FluentBoards saves both fields every time.',
 		displayOptions: { show: show(['updateProperties']) },
@@ -583,6 +598,7 @@ export const boardExtraFields: INodeProperties[] = [
 		displayName: 'Email on Stage Change',
 		name: 'stageChangeEmail',
 		type: 'boolean',
+		required: true,
 		default: false,
 		description: 'Whether to email users when a task moves to another stage',
 		displayOptions: { show: show(['updateProperties']) },
