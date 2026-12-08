@@ -196,6 +196,7 @@ export const stageExtraFields: INodeProperties[] = [
 		displayName: 'Sort By',
 		name: 'order',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Created At', value: 'created_at' },
 			{ name: 'Due Date', value: 'due_at' },
@@ -212,6 +213,7 @@ export const stageExtraFields: INodeProperties[] = [
 		displayName: 'Direction',
 		name: 'orderBy',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Ascending', value: 'ASC' },
 			{ name: 'Descending', value: 'DESC' },

@@ -153,6 +153,8 @@ Boards, stages, tasks, labels and folders can be picked from a searchable list o
 
 All of these work on the free FluentBoards plugin. The node can be used as a tool by n8n AI agents.
 
+Optional settings sit in each operation's **Options** or **Filters** list (for example **Include Archived**, sort order or a search term), and list operations page for you with **Return All** and **Limit**. This is node version 2. Workflows built with version 1 keep their version 1 node and keep working unchanged; add the node again to get version 2.
+
 **FluentBoards Trigger** (webhook)
 
 Starts the workflow when, on the boards you choose:
@@ -211,12 +213,14 @@ SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 - **Stage > Create** returns what FluentBoards sends back: the new stage plus any stage whose position moved.
 - **Label > Remove From Task** takes the label off the task; the label stays on the board. **Label > Delete** removes it from the board and every task.
 - **Task > Add Assignees** and **Remove Assignees** only change the members you list. FluentBoards' task update switches each listed member on or off, so the node reads the task first and sends only the members that need to change.
+- **Task > Get Stage Page** lists one stage's tasks in board order. FluentBoards pages these by position; the node follows the pages for you, up to **Limit** or every task with **Return All**.
 - **Task > Bulk Action** moves, archives, prioritises, assigns or labels up to 150 tasks of one board at once. It returns FluentBoards' summary with the tasks that worked and any that didn't.
 - **Task > Clone** copies assignees and labels by default; comments are optional. Copying subtasks and attachments needs FluentBoards Pro.
-- **Member > Add** takes a WordPress user ID and adds the user as a member, or as a viewer with **Viewer Only**. Changing roles later needs FluentBoards Pro.
+- **Member > Add** takes a WordPress user ID and adds the user as a member, or as a viewer with **Viewer Only** under **Options**. Changing roles later needs FluentBoards Pro.
 - **Folder** operations need a WordPress administrator or a FluentBoards admin. A board is in one folder at a time, so **Add Boards** moves boards out of any other folder.
 - **Dashboard > Search** searches tasks, boards or people across every board you can access, 20 results per page, with status, assignee, label and board filters.
 - **Webhook** operations manage FluentBoards' incoming webhooks (a URL that creates tasks in a stage) and outgoing webhooks (FluentBoards calls your URL on task events). Outgoing deliveries need FluentBoards Pro.
+- **AI > Generate** takes **Text** for Improve, Shorten, Expand, Summarize, Fix Grammar and Format, and **Prompt** for Write and Custom (with optional text under **Options**).
 - **AI** operations use the provider and key saved in FluentBoards' AI settings (shared with other Fluent plugins). **Save Settings** can set them; **Test Connection** checks a key without saving it.
 - **Import > Import File** imports a FluentBoards board export (.json) in one request. For large files, send it in parts with **Upload Chunk**, then run **Process** with page 1, and with later pages while the result says `has_more`.
 - **Admin** operations need a WordPress administrator or FluentBoards admin.

@@ -5,7 +5,7 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 import { boardLocator } from '../../shared/descriptions';
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { getManyFields, operationRouting, outputFields, moveOptional } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['notification'], operation });
 
@@ -205,7 +205,7 @@ const preferenceField = (operations: string[], withBoardOnly: boolean): INodePro
 	),
 });
 
-export const notificationFields: INodeProperties[] = [
+export const notificationFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: { show: show(['getBoardSettings', 'updateBoardSettings']) },
@@ -214,6 +214,7 @@ export const notificationFields: INodeProperties[] = [
 		displayName: 'Mark All',
 		name: 'markAll',
 		type: 'boolean',
+		required: true,
 		default: false,
 		description: 'Whether to mark all your notifications as read instead of one',
 		displayOptions: { show: show(['markRead']) },
@@ -255,4 +256,6 @@ export const notificationFields: INodeProperties[] = [
 	preferenceField(['updateBoardSettings'], true),
 	...getManyFields(show(['getAll', 'getUnread'])),
 	...outputFields(show(OUTPUT_OPERATIONS)),
-];
+], [
+	{ collection: 'filters', resource: 'notification', operations: ['getAll'], names: ['notificationAction'] },
+]);

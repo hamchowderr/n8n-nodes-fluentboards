@@ -11,6 +11,7 @@ import {
 	getManyFields,
 	operationRouting,
 	outputFields,
+	moveOptional,
 } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['comment'], operation });
@@ -141,7 +142,7 @@ const commentIdField: INodeProperties = {
 	description: 'ID of the comment, from the output of Create or Get Many',
 };
 
-export const commentFields: INodeProperties[] = [
+export const commentFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: {
@@ -257,4 +258,6 @@ export const commentFields: INodeProperties[] = [
 	...outputFields(
 		show(['create', 'getAll', 'togglePrivacy', 'update', 'updateReply', 'uploadImage']),
 	),
-];
+], [
+	{ collection: 'options', resource: 'comment', operations: ['updateReply'], names: ['mentionData'] },
+]);

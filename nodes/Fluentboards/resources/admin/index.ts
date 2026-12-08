@@ -117,6 +117,7 @@ export const adminFields: INodeProperties[] = [
 		displayName: 'Plugin',
 		name: 'plugin',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Fluent Forms', value: 'fluentform' },
 			{ name: 'Fluent Support', value: 'fluent-support' },
@@ -132,6 +133,7 @@ export const adminFields: INodeProperties[] = [
 		displayName: 'Enabled',
 		name: 'mcpEnabled',
 		type: 'boolean',
+		required: true,
 		default: true,
 		description: 'Whether the FluentBoards MCP tools are on',
 		displayOptions: { show: show(['toggleMcp']) },

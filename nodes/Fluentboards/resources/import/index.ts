@@ -4,7 +4,14 @@ import type {
 	IHttpRequestOptions,
 	INodeProperties,
 } from 'n8n-workflow';
-import { binaryField, binaryUpload, operationRouting, outputFields } from '../../shared/routing';
+import {
+	binaryField,
+	binaryUpload,
+	moveOptional,
+	operationRouting,
+	optionalParameter,
+	outputFields,
+} from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['import'], operation });
 const BASE = '/fluent-boards-import';
@@ -19,7 +26,7 @@ export async function processImportBody(
 	if (page <= 1) {
 		body.filePath = this.getNodeParameter('filePath') as string;
 		body.importFrom = 'FluentBoards';
-		const folderId = this.getNodeParameter('folderId', 0) as number;
+		const folderId = optionalParameter(this, 'folderId', 'options', 0) as number;
 		if (folderId) body.folder_id = folderId;
 	} else {
 		body.board_id = this.getNodeParameter('importBoardId') as number;
@@ -82,7 +89,7 @@ export const importOperations: INodeProperties = {
 	default: 'importFile',
 };
 
-export const importFields: INodeProperties[] = [
+export const importFields: INodeProperties[] = moveOptional([
 	binaryField(show(['importFile', 'uploadChunk'])),
 	{
 		displayName: 'Upload ID',
@@ -118,6 +125,7 @@ export const importFields: INodeProperties[] = [
 		displayName: 'Page',
 		name: 'importingPage',
 		type: 'number',
+		required: true,
 		typeOptions: { minValue: 1 },
 		default: 1,
 		description: 'Import page: 1 creates the board, each later page imports 200 more tasks',
@@ -138,7 +146,7 @@ export const importFields: INodeProperties[] = [
 		name: 'folderId',
 		type: 'number',
 		default: 0,
-		description: 'Folder to put the new board in. 0 for none.',
+		description: 'Folder to put the new board in (page 1 only). 0 for none.',
 		displayOptions: { show: { ...show(['processImport']), importingPage: [1] } },
 	},
 	{
@@ -151,4 +159,6 @@ export const importFields: INodeProperties[] = [
 		displayOptions: { show: show(['processImport']), hide: { importingPage: [1] } },
 	},
 	...outputFields(show(['importFile', 'processImport', 'uploadChunk'])),
-];
+], [
+	{ collection: 'options', resource: 'import', operations: ['processImport'], names: ['folderId'] },
+]);

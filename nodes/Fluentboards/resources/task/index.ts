@@ -20,7 +20,9 @@ import {
 	getManyFields,
 	idList,
 	idValue,
+	moveOptional,
 	operationRouting,
+	optionalParameter,
 	propertyUpdates,
 	outputFields,
 } from '../../shared/routing';
@@ -147,7 +149,7 @@ export async function taskBulkBody(
 	const body: IDataObject = { task_ids: idList(this, 'taskIds', 'Task IDs'), action };
 	if (action === 'move_tasks') {
 		body.target_stage_id = this.getNodeParameter('targetStageId') as number;
-		const targetBoard = this.getNodeParameter('targetBoardId', 0) as number;
+		const targetBoard = optionalParameter(this, 'targetBoardId', 'options', 0) as number;
 		if (targetBoard) body.target_board_id = targetBoard;
 	} else if (action === 'change_priority') {
 		body.priority = this.getNodeParameter('bulkPriority', '') as string;
@@ -460,6 +462,7 @@ const extraFields: INodeProperties[] = [
 		displayName: 'Action',
 		name: 'bulkAction',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Add Labels', value: 'add_labels', description: 'Put labels on every task' },
 			{ name: 'Archive', value: 'archive_tasks', description: 'Archive every task' },
@@ -493,13 +496,15 @@ const extraFields: INodeProperties[] = [
 		name: 'targetBoardId',
 		type: 'number',
 		default: 0,
-		description: 'ID of another board to move the tasks to. Leave 0 to stay on this board.',
+		description:
+			"ID of another board to move the tasks to (Move to Stage only). Leave 0 to stay on this board.",
 		displayOptions: { show: { ...show(['bulkAction']), bulkAction: ['move_tasks'] } },
 	},
 	{
 		displayName: 'Priority',
 		name: 'bulkPriority',
 		type: 'options',
+		required: true,
 		options: priorityOptions,
 		default: 'high',
 		description: 'Priority to give every task',
@@ -550,7 +555,7 @@ const dateField = (displayName: string, name: string, description: string): INod
 	description: `${description}, in the site's time zone`,
 });
 
-export const taskFields: INodeProperties[] = [
+export const taskFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: { show: show(ALL_OPERATIONS) },
@@ -850,4 +855,12 @@ export const taskFields: INodeProperties[] = [
 			...TASK_EXTRA_WITH_OUTPUT,
 		]),
 	),
-];
+], [
+	{ collection: 'options', resource: 'task', operations: ['getBoardTasks', 'getByStage', 'getStagePage'], names: ['includeArchived'] },
+	{ collection: null, resource: 'task', operations: ['getStagePage'], names: ['pageSize', 'direction', 'cursor'] },
+	{ collection: 'options', resource: 'task', operations: ['getTable'], names: ['sortBy', 'sortDirection'] },
+	{ collection: 'filters', resource: 'task', operations: ['getArchived'], names: ['searchInput'] },
+	{ collection: 'options', resource: 'task', operations: ['getFeed'], names: ['feedType', 'feedSort'] },
+	{ collection: 'options', resource: 'task', operations: ['getActivities'], names: ['activitySort'] },
+	{ collection: 'options', resource: 'task', operations: ['bulkAction'], names: ['targetBoardId'] },
+]);

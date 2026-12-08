@@ -1,6 +1,6 @@
 import type { IExecuteSingleFunctions, IHttpRequestOptions, INodeProperties } from 'n8n-workflow';
 import { LABEL_SIMPLE_FIELDS, boardLocator, labelLocator, taskLocator } from '../../shared/descriptions';
-import { getManyFields, idValue, operationRouting, outputFields } from '../../shared/routing';
+import { getManyFields, idValue, operationRouting, outputFields, moveOptional } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['label'], operation });
 const LABEL_PATH = '/projects/{boardId}/labels/{labelId}';
@@ -158,7 +158,7 @@ const updateColorFields: INodeProperties[] = [
 	},
 ];
 
-export const labelFields: INodeProperties[] = [
+export const labelFields: INodeProperties[] = moveOptional([
 	{
 		...boardLocator,
 		displayOptions: {
@@ -189,7 +189,7 @@ export const labelFields: INodeProperties[] = [
 		type: 'string',
 		default: '',
 		placeholder: 'e.g. Bug',
-		description: 'Label text. Labels can be color-only.',
+		description: 'Label text. Leave out for a color-only label.',
 		displayOptions: { show: show(['create']) },
 		routing: { send: { type: 'body', property: 'label' } },
 	},
@@ -215,4 +215,6 @@ export const labelFields: INodeProperties[] = [
 	},
 	...getManyFields(show(['getAll', 'getManyForTask', 'getUsed']), { paginated: false }),
 	...outputFields(show(['addToTask', 'create', 'getAll', 'getManyForTask', 'getUsed', 'update'])),
-];
+], [
+	{ collection: 'options', resource: 'label', operations: ['create'], names: ['title'] },
+]);

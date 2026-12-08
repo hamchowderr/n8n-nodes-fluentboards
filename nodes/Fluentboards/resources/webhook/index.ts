@@ -7,7 +7,7 @@ import type {
 	PostReceiveAction,
 } from 'n8n-workflow';
 import { boardLocator, stageLocator } from '../../shared/descriptions';
-import { getManyFields, idList, idValue, operationRouting, outputFields } from '../../shared/routing';
+import { getManyFields, idList, idValue, operationRouting, outputFields, moveOptional } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['webhook'], operation });
 
@@ -185,7 +185,7 @@ const EVENT_OPTIONS = [
 	{ name: 'Task Stage Changed', value: 'task_stage_changed' },
 ];
 
-export const webhookFields: INodeProperties[] = [
+export const webhookFields: INodeProperties[] = moveOptional([
 	{
 		displayName: 'Webhook ID',
 		name: 'webhookId',
@@ -342,4 +342,7 @@ export const webhookFields: INodeProperties[] = [
 			'updateOutgoing',
 		]),
 	),
-];
+], [
+	{ collection: 'filters', resource: 'webhook', operations: ['getManyIncoming'], names: ['search'] },
+	{ collection: 'filters', resource: 'webhook', operations: ['getManyOutgoing'], names: ['search', 'filterBoardId'] },
+]);

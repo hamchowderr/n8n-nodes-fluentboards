@@ -7,7 +7,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 
-import { getManyFields, operationRouting, outputFields } from '../../shared/routing';
+import { getManyFields, operationRouting, outputFields, moveOptional } from '../../shared/routing';
 
 const show = (operation: string[]) => ({ resource: ['dashboard'], operation });
 
@@ -251,11 +251,12 @@ const switches = (keys: Array<[string, string]>) =>
 		description: `Whether to show ${displayName.toLowerCase()}`,
 	}));
 
-export const dashboardFields: INodeProperties[] = [
+export const dashboardFields: INodeProperties[] = moveOptional([
 	{
 		displayName: 'View',
 		name: 'view',
 		type: 'options',
+		required: true,
 		options: viewOptions,
 		default: 'kanbanview',
 		description: 'Which dashboard view',
@@ -319,6 +320,7 @@ export const dashboardFields: INodeProperties[] = [
 		displayName: 'Search For',
 		name: 'searchType',
 		type: 'options',
+		required: true,
 		options: [
 			{ name: 'Boards', value: 'boards' },
 			{ name: 'People', value: 'people' },
@@ -333,6 +335,7 @@ export const dashboardFields: INodeProperties[] = [
 		displayName: 'Search',
 		name: 'q',
 		type: 'string',
+		required: true,
 		default: '',
 		placeholder: 'e.g. invoice',
 		description: 'Words to find (up to 6). \'#85\' or \'ID:85\' finds task 85.',
@@ -409,6 +412,7 @@ export const dashboardFields: INodeProperties[] = [
 		displayName: 'Selector',
 		name: 'optionKey',
 		type: 'options',
+		required: true,
 		options: [
 			{
 				name: 'Assigned Users',
@@ -456,9 +460,13 @@ export const dashboardFields: INodeProperties[] = [
 		displayName: 'Board ID',
 		name: 'optionBoardId',
 		type: 'number',
+		required: true,
 		default: 0,
-		description: 'Board the selector is for. Needed for every selector except Boards and Users for New Board.',
-		displayOptions: { show: show(['getOptions']) },
+		description: 'Board the selector is for',
+		displayOptions: {
+			show: show(['getOptions']),
+			hide: { optionKey: ['boards', 'board_create_users'] },
+		},
 		routing: {
 			send: { type: 'query', property: 'board_id', value: '={{ $value || undefined }}' },
 		},
@@ -477,5 +485,8 @@ export const dashboardFields: INodeProperties[] = [
 		paginated: false,
 	}),
 	...outputFields(show(OUTPUT_OPERATIONS)),
-];
+], [
+	{ collection: 'options', resource: 'dashboard', operations: ['getOptions'], names: ['optionSearch'] },
+	{ collection: 'options', resource: 'dashboard', operations: ['getMemberOptions'], names: ['memberBoardId'] },
+]);
 
