@@ -3,7 +3,7 @@
   "version": "0.4.0",
   "description": "n8n community node for FluentBoards (WordPress project management boards)",
   "license": "MIT",
-  "homepage": "https://github.com/hamchowderr/n8n-nodes-fluentboards",
+  "homepage": "https://github.com/otaku-solutions/n8n-nodes-fluentboards",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -18,7 +18,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hamchowderr/n8n-nodes-fluentboards.git"
+    "url": "git+https://github.com/otaku-solutions/n8n-nodes-fluentboards.git"
   },
   "scripts": {
     "build": "n8n-node build",

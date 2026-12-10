@@ -6,7 +6,7 @@ Written 2026-12-02. The build contract for this package: what the API offers, ho
 
 - **FluentBoards developer docs**: https://developers.fluentboards.com/rest-api/, source repo `WPManageNinja/fluent-boards-dev-doc` (read at commit HEAD on 2026-12-02). Hand-written per resource, with parameters, example requests and responses, and Pro badges. This is the primary source for every operation.
 - **WPManageNinja API pack** (Chowderr's `WPManageNinja n8n Nodes Pack`, 2026-11-30): `endpoints/fluentboards.tsv` (267 routes) and the shared notes on auth, pagination, errors and Pro detection. `fluentboards-operations.json` is built from that list, with the Pro flag taken from the docs (whole resources marked Pro on the docs index count as Pro).
-- **FluentCRM node** (`hamchowderr/n8n-nodes-fluentcrm`): the template for credential, request helper, error mapper and routing helpers. Shared behaviour is documented there.
+- **FluentCRM node** (`otaku-solutions/n8n-nodes-fluentcrm`): the template for credential, request helper, error mapper and routing helpers. Shared behaviour is documented there.
 - Not used yet: the plugin source and a live site. Everything below is from the docs until §8 is worked through.
 
 ## 1. Authentication and connection

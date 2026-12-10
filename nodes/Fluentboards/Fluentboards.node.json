@@ -6,12 +6,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://github.com/hamchowderr/n8n-nodes-fluentboards#credentials"
+				"url": "https://github.com/otaku-solutions/n8n-nodes-fluentboards#credentials"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://github.com/hamchowderr/n8n-nodes-fluentboards#readme"
+				"url": "https://github.com/otaku-solutions/n8n-nodes-fluentboards#readme"
 			}
 		]
 	}

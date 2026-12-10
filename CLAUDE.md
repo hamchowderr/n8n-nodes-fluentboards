@@ -4,10 +4,10 @@
 
 ## What this is
 
-- n8n community node for FluentBoards, the WordPress project management plugin (boards, stages, tasks). Package `n8n-nodes-fluentboards`, repo `hamchowderr/n8n-nodes-fluentboards`, MIT.
+- n8n community node for FluentBoards, the WordPress project management plugin (boards, stages, tasks). Package `n8n-nodes-fluentboards`, repo `otaku-solutions/n8n-nodes-fluentboards`, MIT.
 - Target: verified community node, installable on n8n Cloud.
 - Shape: one action node (`nodes/Fluentboards`, declarative with programmatic hooks), one trigger node (`nodes/FluentboardsTrigger`, registers a FluentBoards outgoing webhook through the API; delivery needs FluentBoards Pro), one credential (`credentials/FluentboardsApi.credentials.ts`).
-- Built from the `hamchowderr/n8n-nodes-fluentcrm` template: `shared/` (connection, transport, errors, routing) is copied from there, not imported. Keep the two in step when one of them gets a fix.
+- Built from the `otaku-solutions/n8n-nodes-fluentcrm` template: `shared/` (connection, transport, errors, routing) is copied from there, not imported. Keep the two in step when one of them gets a fix.
 
 ## Read first
 
